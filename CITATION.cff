@@ -19,6 +19,11 @@ preferred-citation:
       given-names: Deepak Kumar
       orcid: "https://orcid.org/0009-0003-5714-6641"
   year: 2026
-  publisher: Zenodo
-  doi: "10.5281/zenodo.24372409"
-  url: "https://doi.org/10.5281/zenodo.24372409"
+  publisher: arXiv
+  url: "https://arxiv.org/abs/2612.05996"
+  identifiers:
+    - type: url
+      value: "https://arxiv.org/abs/2612.05996"
+    - type: doi
+      value: "10.5281/zenodo.24372409"
+      description: "Earlier Zenodo preprint version"
