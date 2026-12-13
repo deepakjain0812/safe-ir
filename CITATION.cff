@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use SAFE-IR in a publication, please cite the preprint below. The synthetic evidence package is archived at https://doi.org/10.5281/zenodo.24206339."
+message: "If you use SAFE-IR in a publication, please cite the preprint below and identify the software revision used. Synthetic evidence (v0.1.0): https://doi.org/10.5281/zenodo.24206339. Live-lab evidence (v0.2.0): https://doi.org/10.5281/zenodo.24373944."
 title: "SAFE-IR: Evidence-Constrained Agentic Incident Recovery"
 type: software
 authors:
@@ -12,18 +12,19 @@ url: "https://github.com/deepakjain0812/safe-ir/releases/tag/v0.1.0"
 version: 0.1.0
 date-released: "2026-11-13"
 preferred-citation:
-  type: generic
+  type: article
   title: "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery"
   authors:
     - family-names: Jain
       given-names: Deepak Kumar
       orcid: "https://orcid.org/0009-0003-5714-6641"
   year: 2026
-  publisher: arXiv
+  journal: arXiv
+  doi: "10.48550/arXiv.2612.05996"
   url: "https://arxiv.org/abs/2612.05996"
   identifiers:
     - type: url
       value: "https://arxiv.org/abs/2612.05996"
     - type: doi
       value: "10.5281/zenodo.24372409"
-      description: "Earlier Zenodo preprint version"
+      description: "Current Zenodo preprint (v2)"
