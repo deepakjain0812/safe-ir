@@ -10,7 +10,10 @@ import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 @Component
-public class OllamaAgent {
+public class OllamaAgent implements Proposer {
+    public String id() { return "ollama"; }
+    public String version() { return "0.2"; }
+
  private final RestClient client; private final ObjectMapper mapper; private final String model;
  public OllamaAgent(@Value("${safeir.ollama.url}") String url,@Value("${safeir.ollama.model}") String model,ObjectMapper mapper) {
    this.client=RestClient.builder().baseUrl(url).requestFactory(new org.springframework.http.client.SimpleClientHttpRequestFactory() {{setConnectTimeout(Duration.ofSeconds(3));setReadTimeout(Duration.ofSeconds(40));}}).build();
