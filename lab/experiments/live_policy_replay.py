@@ -48,7 +48,8 @@ def wait_ready(seconds=90):
                    for port in list(PORTS.values()) + [18080]):
                 if call(HOST + ":18081/api/work")[0] == 200:
                     return
-        except RuntimeError:
+        except (RuntimeError, ConnectionError):
+            # Docker can accept and close a connection before Spring is ready.
             pass
         time.sleep(1)
     raise RuntimeError("Lab controller and services not ready")

@@ -28,6 +28,24 @@ public class FaultState {
         return next;
     }
 
+    static final long RESTART_MS = 250;
+    private long restartCount;
+    private long restartStarted;
+
+    public synchronized boolean restarting() {
+        return restartCount > 0 && System.nanoTime() - restartStarted < RESTART_MS * 1_000_000;
+    }
+
+    public synchronized long restartCount() { return restartCount; }
+
+    public synchronized boolean restart() {
+        if (restarting()) return false;
+        set(Mode.NONE, 0);
+        restartStarted = System.nanoTime();
+        restartCount++;
+        return true;
+    }
+
     public void record(boolean failed) {
         requests.incrementAndGet();
         if (failed) failures.incrementAndGet();

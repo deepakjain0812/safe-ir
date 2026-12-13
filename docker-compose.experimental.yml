@@ -1,0 +1,15 @@
+# Apply only on top of docker-compose.lab.yml in the disposable lab.
+x-experimental: &experimental
+  LAB_EXECUTION_PROFILE: EXPERIMENTAL_V3
+  LAB_EXECUTION_TOKEN: ${SAFEIR_EXECUTION_TOKEN:?Set a distinct disposable execution token}
+services:
+  inventory:
+    environment: *experimental
+  payments:
+    environment: *experimental
+  orders:
+    environment: *experimental
+  recovery-controller:
+    environment:
+      SAFEIR_LAB_EXECUTION_PROFILE: EXPERIMENTAL_V3
+      SAFEIR_LAB_EXECUTION_TOKEN: ${SAFEIR_EXECUTION_TOKEN:?Set a distinct disposable execution token}
