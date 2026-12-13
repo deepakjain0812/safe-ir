@@ -1,5 +1,7 @@
 package org.safeir.evidence;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.*;
 import java.time.*;
@@ -11,6 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @org.springframework.stereotype.Component
 @ConditionalOnProperty(name = "safeir.lab.enabled", havingValue = "true")
 public class HttpEvidenceCollector implements EvidenceCollector {
+    private static final ObjectMapper JSON = new ObjectMapper();
     private static final int SAMPLES = 5;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
@@ -31,7 +34,41 @@ public class HttpEvidenceCollector implements EvidenceCollector {
             }
             probes.add(new EvidenceSnapshot.Probe(started, (System.nanoTime()-start)/1_000_000, status));
         }
-        return summarize(service, probes);
+        var sampled = summarize(service, probes);
+        var metrics = HttpRequest.newBuilder(URI.create(LabTargets.host(service) + "/lab/metrics"))
+            .timeout(Duration.ofSeconds(2)).GET().build();
+        try {
+            var response = http.send(metrics, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200)
+                return enrich(sampled, JSON.readTree(response.body()));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (java.io.IOException unavailable) {
+            // Preserve the independent HTTP observations when local metrics are unavailable.
+        }
+        return sampled;
+    }
+
+    static EvidenceSnapshot enrich(EvidenceSnapshot sampled, JsonNode metrics) {
+        Evidence e = sampled.chain();
+        if (metrics == null || !e.service().equals(metrics.path("service").asText())) return sampled;
+        JsonNode health = metrics.path("localHealthy");
+        Boolean local = health.isBoolean() ? health.booleanValue() : null;
+        Long revision = bounded(metrics.path("faultRevision"), 0, Long.MAX_VALUE);
+        Long restarts = bounded(metrics.path("restartCount"), 0, Long.MAX_VALUE);
+        Long depth = bounded(metrics.path("queueDepth"), 0, 10_000);
+        Long units = bounded(metrics.path("capacity"), 1, 4);
+        Integer queue = depth == null ? null : depth.intValue();
+        Integer capacity = units == null ? null : units.intValue();
+        var enriched = new Evidence(e.service(), e.samples(), e.failed(), e.errorRate(),
+            e.medianLatencyMs(), e.complete(), e.unhealthy(), local, revision, restarts, queue, capacity);
+        return new EvidenceSnapshot(enriched, sampled.probes(), local, revision, queue, capacity);
+    }
+
+    private static Long bounded(JsonNode value, long min, long max) {
+        if (!value.isIntegralNumber() || !value.canConvertToLong()) return null;
+        long number = value.longValue();
+        return number >= min && number <= max ? number : null;
     }
 
     static EvidenceSnapshot summarize(String service, List<EvidenceSnapshot.Probe> probes) {

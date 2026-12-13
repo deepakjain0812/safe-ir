@@ -43,7 +43,8 @@ public class RecoveryOrchestrator {
 
     private Incident incident(Evidence e, String injected) {
         return new Incident(UUID.randomUUID().toString(), "live-http", e.service(),
-            e.unhealthy(), e.medianLatencyMs(), 0, e.errorRate(), e.complete(),
+            e.unhealthy(), e.medianLatencyMs(), e.queueDepth() == null ? 0 : e.queueDepth(), e.errorRate(),
+            e.complete() && (e.capacity() == null) == (e.queueDepth() == null),
             false, null, injected);
     }
 
@@ -107,6 +108,12 @@ public class RecoveryOrchestrator {
         String reason = result.reason() == null ? decision.reason() : result.reason();
         Evidence after = sample(capture.service());
         boolean verified = applied && after.complete() && after.failed() == 0;
+        if (capture.proposal().action() == Action.SCALE_UP) {
+            verified = verified && before.capacity() != null && after.capacity() != null
+                && after.capacity() == before.capacity() + 1
+                && before.stateRevision() != null && after.stateRevision() != null
+                && after.stateRevision() == before.stateRevision() + 1;
+        }
         return ResponseEntity.ok().header("X-Policy-Id", arm)
             .header("X-Policy-Version", policy.version()).body(new ExecutionResponse(capture.id(), arm,
             capture.proposal().action().name(), decision.decision().name(), reason,

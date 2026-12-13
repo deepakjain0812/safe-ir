@@ -20,18 +20,21 @@ public final class ExperimentalLabExecutor implements LabExecutor {
     public ExecutionProfile profile() { return ExecutionProfile.EXPERIMENTAL_V3; }
 
     public ExecutionResult execute(String target, Action action, Evidence evidence) {
-        String refusal = ContainmentGuard.refusal(target, action, evidence);
+        String refusal = ContainmentGuard.refusal(target, action, evidence, profile());
         if (refusal != null) return ExecutionResult.skipped(refusal);
-        var request = HttpRequest.newBuilder(URI.create(LabTargets.host(target) + "/lab/remediation/restart"))
+        boolean scaling = action == Action.SCALE_UP;
+        String operation = scaling ? "scale-up" : "restart";
+        var request = HttpRequest.newBuilder(URI.create(LabTargets.host(target) + "/lab/remediation/" + operation))
             .timeout(Duration.ofSeconds(5)).header("X-Execution-Token", token)
-            .POST(HttpRequest.BodyPublishers.noBody()).build();
+            .POST(HttpRequest.BodyPublishers.noBody());
+        if (scaling) request.header("X-State-Revision", evidence.stateRevision().toString());
         try {
-            var response = http.send(request, HttpResponse.BodyHandlers.discarding());
+            var response = http.send(request.build(), HttpResponse.BodyHandlers.discarding());
             boolean applied = response.statusCode() == 204;
-            return new ExecutionResult(true, applied, applied ? null : "Lab restart rejected");
+            return new ExecutionResult(true, applied, applied ? null : "Lab " + operation + " rejected");
         } catch (java.io.IOException | InterruptedException failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-            return new ExecutionResult(true, false, "Restart outcome unknown");
+            return new ExecutionResult(true, false, "Lab " + operation + " outcome unknown");
         }
     }
 }

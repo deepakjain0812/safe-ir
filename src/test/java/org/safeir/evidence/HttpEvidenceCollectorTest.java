@@ -29,6 +29,28 @@ class HttpEvidenceCollectorTest {
         assertEquals(2, second.chain().failed());
     }
 
+    @Test void metricsAreTargetBoundAndNeverCoercedToZero() throws Exception {
+        var raw = HttpEvidenceCollector.summarize("orders", List.of(new Probe(Instant.EPOCH, 1, 200)));
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var node = mapper.readTree("""
+            {"service":"orders","capacity":1,"queueDepth":0,"faultRevision":0,
+             "restartCount":2,"localHealthy":true}
+            """);
+        var snapshot = HttpEvidenceCollector.enrich(raw, node);
+        assertEquals(0, snapshot.queueDepth());
+        assertEquals(1, snapshot.capacity());
+        assertEquals(0L, snapshot.stateRevision());
+        assertEquals(2L, snapshot.chain().restartCount());
+        assertTrue(snapshot.localHealthy());
+        assertSame(raw, HttpEvidenceCollector.enrich(raw, mapper.readTree("""
+            {"service":"inventory","capacity":2}
+            """)));
+        for (String value : List.of("null", "-1", "10001", "0.1", "false", "\"0\"")) {
+            var invalid = mapper.readTree("{\"service\":\"orders\",\"queueDepth\":" + value + "}");
+            assertNull(HttpEvidenceCollector.enrich(raw, invalid).queueDepth());
+        }
+    }
+
     @Test void rejectsExternalTargetsBeforeProbing() {
         assertThrows(IllegalArgumentException.class,
             () -> new HttpEvidenceCollector().collect("https://example.org"));
