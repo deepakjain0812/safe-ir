@@ -28,6 +28,49 @@ public class FaultState {
         return next;
     }
 
+    static final int MAX_CAPACITY = 4;
+    static final int MAX_QUEUE = 10_000;
+    private int capacity;
+    private int arrivals;
+    private int queueDepth;
+
+    public synchronized void configure(int units, int incoming, int backlog) {
+        if (units < 1 || units > MAX_CAPACITY || incoming < 0 || incoming > 500
+                || backlog < 0 || backlog > MAX_QUEUE)
+            throw new IllegalArgumentException("Capacity model out of bounds");
+        set(Mode.NONE, 0);
+        capacity = units;
+        arrivals = incoming;
+        queueDepth = backlog;
+    }
+
+    public synchronized void resetModel() {
+        capacity = arrivals = queueDepth = 0;
+        set(Mode.NONE, 0);
+    }
+
+    // One successful work request advances the deterministic queue by one tick.
+    synchronized void advance() {
+        if (capacity > 0)
+            queueDepth = Math.clamp(queueDepth + arrivals - 100 * capacity, 0, MAX_QUEUE);
+    }
+
+    public synchronized boolean scaleUp(long expectedRevision) {
+        var fault = snapshot();
+        if (capacity == 0 || capacity >= MAX_CAPACITY || restarting()
+                || fault.revision() != expectedRevision) return false;
+        capacity++;
+        set(fault.mode(), fault.delayMs());
+        return true;
+    }
+
+    public synchronized LabMetrics metrics(String role) {
+        var fault = snapshot();
+        return new LabMetrics(role, requestCount(), failureCount(), fault.mode().name(),
+            fault.revision(), restartCount, !restarting() && fault.mode() != Mode.ERROR,
+            capacity == 0 ? null : capacity, capacity == 0 ? null : queueDepth);
+    }
+
     static final long RESTART_MS = 250;
     private long restartCount;
     private long restartStarted;
@@ -47,6 +90,7 @@ public class FaultState {
     }
 
     public void record(boolean failed) {
+        if (!failed) advance();
         requests.incrementAndGet();
         if (failed) failures.incrementAndGet();
     }

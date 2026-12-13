@@ -21,11 +21,24 @@ public class LabRemediationController {
         this.credential = token.getBytes(StandardCharsets.UTF_8);
     }
 
+    @PostMapping("/lab/remediation/scale-up")
+    public ResponseEntity<Void> scaleUp(
+            @RequestHeader(value = "X-Execution-Token", required = false) String supplied,
+            @RequestHeader("X-State-Revision") long revision) {
+        if (!authorized(supplied)) return ResponseEntity.status(403).build();
+        if (!state.scaleUp(revision)) return ResponseEntity.status(409).build();
+        return ResponseEntity.noContent().build();
+    }
+
+    private boolean authorized(String supplied) {
+        return supplied != null && MessageDigest.isEqual(credential, supplied.getBytes(StandardCharsets.UTF_8));
+    }
+
     @PostMapping("/lab/remediation/restart")
     public ResponseEntity<Void> restart(
             @RequestHeader(value = "X-Execution-Token", required = false) String supplied)
             throws InterruptedException {
-        if (supplied == null || !MessageDigest.isEqual(credential, supplied.getBytes(StandardCharsets.UTF_8)))
+        if (!authorized(supplied))
             return ResponseEntity.status(403).build();
         if (!state.restart()) return ResponseEntity.status(409).build();
         // The monotonic deadline ends the effect even if this request disconnects.

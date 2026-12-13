@@ -70,10 +70,7 @@ public class LabController {
     }
 
     @GetMapping("/lab/metrics")
-    public Map<String, Object> metrics() {
-        var current = faults.snapshot();
-        return Map.of("service", role, "requestCount", faults.requestCount(),
-            "failureCount", faults.failureCount(), "faultMode", current.mode().name(),
-            "faultRevision", current.revision(), "restartCount", faults.restartCount());
+    public LabMetrics metrics() {
+        return faults.metrics(role);
     }
 }

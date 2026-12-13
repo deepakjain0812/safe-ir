@@ -36,7 +36,15 @@ public class LiveRecoveryController {
                                  Evidence evidence, Instant created, String status, String reviewerReason,
                                  Instant decidedAt) {}
     public record Evidence(String service, int samples, int failed, double errorRate,
-                           int medianLatencyMs, boolean complete, boolean unhealthy) {}
+                           int medianLatencyMs, boolean complete, boolean unhealthy,
+                           Boolean localHealthy, Long stateRevision, Long restartCount,
+                           Integer queueDepth, Integer capacity) {
+        public Evidence(String service, int samples, int failed, double errorRate,
+                        int medianLatencyMs, boolean complete, boolean unhealthy) {
+            this(service, samples, failed, errorRate, medianLatencyMs, complete, unhealthy,
+                null, null, null, null, null);
+        }
+    }
     public record CaptureResponse(String captureId, String service, String action,
                                   String proposalSource, String proposalExplanation, Evidence evidence) {}
     public record ExecutionResponse(String captureId, String arm, String action,
