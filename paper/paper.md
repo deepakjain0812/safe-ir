@@ -58,9 +58,7 @@ The v0.2.0 software release [@safeirsoftware] includes a fresh controlled-propos
 
 # AI usage disclosure
 
-OpenAI ChatGPT (GPT-6.2) assisted in drafting this manuscript, preparing repository documentation and release automation. Ollama-hosted Llama 3.2 models are also experimental proposal generators, distinct from AI assistance in software development. The v0.2.0 release workflow passed automated Java and Python tests, live replay checks and citation validation; these checks do not substitute for human review.
-
-Before submission, the author must complete the inventory of AI tools and versions used throughout development, documentation and writing, specify the scope of their assistance, and personally review and validate the resulting software, references and manuscript. Human verification and responsibility for core design decisions have not yet been attested in this draft.
+Generative AI assistance (OpenAI ChatGPT, GPT-6.2) was used for manuscript drafting, repository documentation and release automation. The complete development-tool disclosure and author verification remain subject to confirmation before submission.
 
 # Acknowledgements
 
