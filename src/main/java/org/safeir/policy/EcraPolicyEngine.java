@@ -2,7 +2,10 @@ package org.safeir.policy;
 import org.safeir.model.Domain.*;
 import org.springframework.stereotype.Component;
 @Component
-public class EcraPolicyEngine {
+public class EcraPolicyEngine implements AuthorizationPolicy {
+    public String id() { return "ECRA"; }
+    public String version() { return "0.2"; }
+
  public PolicyResult evaluate(Incident i,Proposal p) {
    Action a=p.action();
    int evidence=(i.telemetryComplete()?1:0)+(i.unhealthy()?1:0)+(i.errorRate()>.2?1:0)+

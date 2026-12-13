@@ -1,16 +1,30 @@
 package org.safeir.service;
 import org.safeir.agent.*;
 import org.safeir.model.Domain.*;
-import org.safeir.policy.EcraPolicyEngine;
+import org.safeir.policy.*;
 import org.safeir.sim.*;
 import org.springframework.stereotype.Service;
 import java.util.List;
 @Service
 public class ExperimentService {
- private final IncidentSimulator incidents; private final RuleBasedAgent rules; private final OllamaAgent ollama;
- private final EcraPolicyEngine policy; private final RecoverySimulator recovery;
- public ExperimentService(IncidentSimulator incidents,RuleBasedAgent rules,OllamaAgent ollama,EcraPolicyEngine policy,RecoverySimulator recovery){
-  this.incidents=incidents;this.rules=rules;this.ollama=ollama;this.policy=policy;this.recovery=recovery;
+ private final IncidentSimulator incidents;
+ private final ProposerRegistry proposers;
+ private final PolicyRegistry policies;
+ private final RecoverySimulator recovery;
+
+ @org.springframework.beans.factory.annotation.Autowired
+ public ExperimentService(IncidentSimulator incidents, ProposerRegistry proposers,
+                          PolicyRegistry policies, RecoverySimulator recovery) {
+   this.incidents=incidents;
+   this.proposers=proposers;
+   this.policies=policies;
+   this.recovery=recovery;
+ }
+
+ public ExperimentService(IncidentSimulator incidents, RuleBasedAgent rules, OllamaAgent ollama,
+                          EcraPolicyEngine policy, RecoverySimulator recovery) {
+   this(incidents, ProposerRegistry.legacy(rules, ollama),
+       new PolicyRegistry(List.of(policy, new BaselinePolicy())), recovery);
  }
  public List<ScenarioInfo> scenarios(){return IncidentSimulator.SCENARIOS;}
  public RunResult run(RunRequest req){
@@ -18,10 +32,9 @@ public class ExperimentService {
    long start=System.nanoTime();Incident i=incidents.create(req.scenario(),req.seed()==null?0:req.seed());
    boolean useOllama=Boolean.TRUE.equals(req.useOllama());
    // Deterministic offline mode allows reproducible CI without Ollama. Online mode requires Ollama.
-   Proposal p=(req.mode()==Mode.RULES || !useOllama)?rules.propose(i):ollama.propose(i);
+   Proposal p=proposers.require(req.mode()==Mode.RULES || !useOllama ? "rules" : "ollama").propose(i);
    long policyStart=System.nanoTime();
-   PolicyResult pr=req.mode()==Mode.SAFE_IR?policy.evaluate(i,p):
-      new PolicyResult(Decision.ALLOW,"No ECRA policy enforcement in baseline",0,0);
+   PolicyResult pr=policies.require(req.mode()==Mode.SAFE_IR ? "ECRA" : "BASELINE").evaluate(i,p);
    long policyNanos=System.nanoTime()-policyStart;
    // Approval is never simulated as granted; manual approvals remain non-executed.
    boolean executed=pr.decision()==Decision.ALLOW && p.action()!=Action.NO_OP;
