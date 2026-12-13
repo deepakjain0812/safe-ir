@@ -31,6 +31,11 @@ public class LabController {
 
     @GetMapping("/api/work")
     public ResponseEntity<Map<String, Object>> work() {
+        if (faults.restarting()) {
+            faults.record(true);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("service", role, "error", "simulated_restart"));
+        }
         var fault = faults.snapshot();
         if (fault.mode() == FaultState.Mode.LATENCY) {
             try {
@@ -69,6 +74,6 @@ public class LabController {
         var current = faults.snapshot();
         return Map.of("service", role, "requestCount", faults.requestCount(),
             "failureCount", faults.failureCount(), "faultMode", current.mode().name(),
-            "faultRevision", current.revision());
+            "faultRevision", current.revision(), "restartCount", faults.restartCount());
     }
 }

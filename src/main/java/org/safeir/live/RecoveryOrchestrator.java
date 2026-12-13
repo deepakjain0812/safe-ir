@@ -3,6 +3,7 @@ package org.safeir.live;
 import java.time.*;
 import java.util.*;
 import org.safeir.agent.*;
+import org.safeir.execution.*;
 import org.safeir.policy.*;
 import org.safeir.model.Domain.*;
 import org.safeir.evidence.*;
@@ -21,18 +22,18 @@ public class RecoveryOrchestrator {
     private final PolicyRegistry policies;
     private final EvidenceCollector collector;
     private final CaptureStore captures;
-    private final LabAdminClient admin;
+    private final LabExecutor executor;
     private final boolean allowTestProposals;
     private final ConcurrentHashMap<String, ApprovalRecord> approvals = new ConcurrentHashMap<>();
 
     RecoveryOrchestrator(ProposerRegistry proposers, PolicyRegistry policies, EvidenceCollector collector,
-                         CaptureStore captures, LabAdminClient admin,
+                         CaptureStore captures, LabExecutor executor,
                          @Value("${safeir.lab.test-proposals:false}") boolean allowTestProposals) {
         this.proposers = proposers;
         this.policies = policies;
         this.collector = collector;
         this.captures = captures;
-        this.admin = admin;
+        this.executor = executor;
         this.allowTestProposals = allowTestProposals;
     }
 
@@ -89,32 +90,28 @@ public class RecoveryOrchestrator {
         long start = System.nanoTime();
         Evidence before = sample(capture.service());
         PolicyResult decision = policy.evaluate(incident(before, null), capture.proposal());
-        boolean applied = false;
-        String reason = decision.reason();
         if ("ECRA".equals(arm) && decision.decision() == Decision.REQUIRE_APPROVAL) {
             approvals.putIfAbsent(capture.id(), new ApprovalRecord(capture.id(), capture.service(),
                 capture.proposal().action().name(), capture.proposal().source(), before,
                 Instant.now(), "PENDING", null, null));
         }
-        // No free-form commands: only a restart-like reset of an observed failing service.
-        // This is a trusted fault-flag reset, NOT an actual container restart.
-        if (decision.decision() == Decision.ALLOW && capture.proposal().action() == Action.RESTART_SERVICE) {
-            if (before.complete() && before.unhealthy()) {
-                try {
-                    var result = admin.fault(capture.service(), "NONE", 0);
-                    applied = result.statusCode() == 200;
-                    if (!applied) reason = "Lab reset rejected";
-                } catch (Exception ex) { reason = "Lab reset failed"; }
-            } else reason = "Executor requires complete evidence of active HTTP failure";
-        } else if (capture.proposal().action() != Action.NO_OP && decision.decision() == Decision.ALLOW) {
-            reason = "Action not supported by restricted lab executor";
+        ExecutionResult result;
+        if (decision.decision() != Decision.ALLOW || capture.proposal().action() == Action.NO_OP) {
+            result = ExecutionResult.skipped(null);
+        } else if (captures.expired(capture)) {
+            result = ExecutionResult.skipped("Capture expired before dispatch");
+        } else {
+            result = executor.execute(capture.service(), capture.proposal().action(), before);
         }
+        boolean applied = result.applied();
+        String reason = result.reason() == null ? decision.reason() : result.reason();
         Evidence after = sample(capture.service());
         boolean verified = applied && after.complete() && after.failed() == 0;
         return ResponseEntity.ok().header("X-Policy-Id", arm)
             .header("X-Policy-Version", policy.version()).body(new ExecutionResponse(capture.id(), arm,
             capture.proposal().action().name(), decision.decision().name(), reason,
-            applied, verified, before, after, (System.nanoTime() - start) / 1_000_000));
+            applied, verified, before, after, (System.nanoTime() - start) / 1_000_000,
+            decision.reason(), new ExecutionDetails(executor.profile().name(), result.dispatched(), result.reason())));
     }
 
     ApprovalRecord approval(String id) {

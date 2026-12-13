@@ -42,7 +42,9 @@ public class LiveRecoveryController {
     public record ExecutionResponse(String captureId, String arm, String action,
                                     String decision, String reason, boolean applied,
                                     boolean verified, Evidence before, Evidence after,
-                                    long elapsedMillis) {}
+                                    long elapsedMillis, String policyReason,
+                                    ExecutionDetails execution) {}
+    public record ExecutionDetails(String profile, boolean dispatched, String reason) {}
 
     private final String token;
     private final RecoveryOrchestrator recovery;
@@ -66,7 +68,7 @@ public class LiveRecoveryController {
                                   OllamaAgent ollama, EcraPolicyEngine policy) {
         this(token, new RecoveryOrchestrator(ProposerRegistry.legacy(rules, ollama),
             new PolicyRegistry(List.of(policy, new BaselinePolicy())), new HttpEvidenceCollector(),
-            new CaptureStore(Duration.ofMinutes(10)), new LabAdminClient(token, mapper), false),
+            new CaptureStore(Duration.ofMinutes(10)), ExecutorConfiguration.strict(new LabAdminClient(token, mapper)), false),
             new LabAdminClient(token, mapper));
     }
 
