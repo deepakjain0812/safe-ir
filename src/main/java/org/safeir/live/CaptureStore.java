@@ -36,8 +36,12 @@ public final class CaptureStore {
         return entry == null ? null : entry.capture();
     }
 
+    public Instant expiresAt(Captured capture) {
+        return capture.created().plus(ttl);
+    }
+
     public boolean expired(Captured capture) {
-        return capture.created().isBefore(Instant.now().minus(ttl));
+        return !Instant.now().isBefore(expiresAt(capture));
     }
 
     public boolean reserve(Captured capture, String arm) {

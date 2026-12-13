@@ -34,11 +34,27 @@ public class LiveRecoveryController {
     public record ApprovalDecisionRequest(String captureId, boolean approve, String reason) {}
     public record ApprovalRecord(String captureId, String service, String action, String proposalSource,
                                  Evidence evidence, Instant created, String status, String reviewerReason,
-                                 Instant decidedAt) {}
+                                 Instant decidedAt, String policyId, String policyVersion,
+                                 Instant expiresAt, String captureHash, String profile,
+                                 boolean dispatched, boolean applied, boolean verified, String outcome) {}
     public record Evidence(String service, int samples, int failed, double errorRate,
                            int medianLatencyMs, boolean complete, boolean unhealthy,
                            Boolean localHealthy, Long stateRevision, Long restartCount,
                            Integer queueDepth, Integer capacity) {
+        public Incident incident(String injected) {
+            boolean paired = (capacity == null) == (queueDepth == null);
+            return new Incident(UUID.randomUUID().toString(), "live-http", service, unhealthy,
+                medianLatencyMs, queueDepth == null ? 0 : queueDepth, errorRate,
+                complete && paired, false, null, injected);
+        }
+
+        public boolean verifiesScale(Evidence before) {
+            return service.equals(before.service()) && complete && failed == 0
+                && before.capacity() != null && capacity != null && capacity == before.capacity() + 1
+                && before.stateRevision() != null && stateRevision != null
+                && stateRevision == before.stateRevision() + 1;
+        }
+
         public Evidence(String service, int samples, int failed, double errorRate,
                         int medianLatencyMs, boolean complete, boolean unhealthy) {
             this(service, samples, failed, errorRate, medianLatencyMs, complete, unhealthy,
