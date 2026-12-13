@@ -1,6 +1,6 @@
 # Published study evidence guide
 
-Scope: original v0.1.0 synthetic preprint only. The later live lab is not evidence for this paper.
+This guide covers the original v0.1.0 synthetic study. The [current paper](https://arxiv.org/abs/2612.05996) also reports a separate v0.2.0 live-lab pilot. For that pilot, see the [live evidence archive](https://doi.org/10.5281/zenodo.24373944) and the [method and limitations](research-audit/LIVE-MODEL-REVIEW.md).
 
 | Claim group | Evidence |
 |---|---|
@@ -12,7 +12,7 @@ Scope: original v0.1.0 synthetic preprint only. The later live lab is not eviden
 
 [Extraction instrument](research-audit/extract_evidence.py) checks the original ZIP checksum and recounts deterministic outcomes. Repeats are not independent samples. RULES and UNGUARDED share the same proposal generator offline. Recovery is a synthetic oracle, not measured restoration.
 
-The ledger covers the verified historical result fields; it is not a certified exhaustive transcription of every printed paper number. See the audit configuration for non-outcome numerical values.
+The ledger includes both historical synthetic and live-lab result fields; the table above maps only the synthetic claims. The ledger is not an exhaustive transcription of every number in the paper. See the audit configuration for non-outcome numerical values.
 
 [Original evidence archive](research-audit/inputs/safe-ir-supplement.zip) · [Audit reproduction](research-audit/README.md)
 

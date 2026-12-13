@@ -16,7 +16,14 @@ SAFE-IR separates a replaceable remediation proposer (deterministic rules or loc
 
 ## Research publication and open science
 
-The [published preprint (Zenodo DOI)](https://doi.org/10.5281/zenodo.24372409) now describes the original v0.1.0 synthetic study and the preliminary v0.2.0 live-model evaluation (see revised Zenodo manuscript; local PDF mirror may be older than Zenodo v2). See the [current paper PDF](https://arxiv.org/pdf/2612.05996), [archived evidence](https://doi.org/10.5281/zenodo.24206339), [claim ledger](PAPER-NUMBERS.csv), [evidence guide](CLAIMS-EVIDENCE.md), and [audit reproduction instructions](research-audit/README.md).
+The [current paper PDF](https://arxiv.org/pdf/2612.05996) covers the original v0.1.0 synthetic study and a preliminary v0.2.0 live-model evaluation. It is also available as a [Zenodo preprint](https://doi.org/10.5281/zenodo.24372409).
+
+**Evidence archives:**
+
+- [v0.1.0 synthetic study](https://doi.org/10.5281/zenodo.24206339): per-run records and simulated outcomes for the original six scenarios.
+- [v0.2.0 live-lab pilot](https://doi.org/10.5281/zenodo.24373944): records of captured proposals, authorization decisions, and external HTTP health checks for five matched lab scenarios.
+
+See the [machine-readable claim ledger](PAPER-NUMBERS.csv), [synthetic study evidence guide](CLAIMS-EVIDENCE.md), and [audit reproduction instructions](research-audit/README.md).
 
 The historical synthetic evaluation contains 180 runs across six scenarios and three modes, with ten repeats per cell. Ten JUnit tests passed; the archived smoke report records four passing HTTP checks. The author-side [official osaudit run](https://github.com/deepakjain0812/safe-ir/actions/runs/44316608516) succeeded with zero numerical findings. The [November 19 automated review](https://github.com/monperrus/arxiv-endorsement/pull/66#issuecomment-7001362328) passed Gates 1, 2, 4 and 5; Gate 3 was unresolved in that historical review. The preprint is now publicly available on arXiv; this is not formal peer review or production validation.
 
@@ -282,4 +289,4 @@ docker-compose.lab.yml  Isolated multi-service lab, controller, optional Ollama
 
 D. K. Jain, "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery," arXiv:2612.05996, 2026. https://arxiv.org/abs/2612.05996. Earlier Zenodo version: 10.5281/zenodo.24372409.
 
-Evidence package: https://doi.org/10.5281/zenodo.24206339
+Evidence archives: [v0.1.0 synthetic study](https://doi.org/10.5281/zenodo.24206339) · [v0.2.0 live-lab pilot](https://doi.org/10.5281/zenodo.24373944)
