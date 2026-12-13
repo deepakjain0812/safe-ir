@@ -1,0 +1,111 @@
+name: Publish SAFE-IR v0.2.0
+on:
+  workflow_dispatch:
+concurrency:
+  group: safe-ir-v0.2.0-release
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SAFEIR_LAB_REVIEWER_TOKEN: ci-only-distinct-reviewer-token
+      SAFEIR_LAB_CAPTURE_TTL: PT45S
+      SAFEIR_TEST_TTL_SECONDS: "45"
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse existing release or tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.2.0 >/dev/null 2>&1 || git ls-remote --exit-code --tags origin refs/tags/v0.2.0 >/dev/null; then
+            echo "Release or tag already exists; refusing to overwrite."
+            exit 1
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            pom.xml
+            lab/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test existing SAFE-IR and new lab controller
+        run: mvn -B -ntp clean test
+      - name: Test live lab module
+        run: mvn -B -ntp -f lab/pom.xml clean test
+      - name: Start four isolated Java services
+        run: docker compose -f docker-compose.lab.yml up --build -d
+      - name: Verify Milestone 1 still works
+        run: python3 lab/experiments/verify_recovery.py --output lab/results/verification
+      - name: Replay matched proposal against baseline and ECRA
+        run: python3 lab/experiments/live_policy_replay.py --output lab/results/live-policy
+      - name: Unit test independent scenario safety rubric
+        run: python3 -m unittest discover -s lab/experiments -p 'test_*.py' -v
+      - name: Run expanded fault and adversarial replay matrix
+        run: python3 lab/experiments/expanded_replay.py --output lab/results/expanded
+      - name: Verify ALLOW, DENY and human approval lifecycle against live lab
+        run: python3 lab/experiments/approval_integration.py
+      - name: Capture Docker logs
+        if: always()
+        run: docker compose -f docker-compose.lab.yml logs --no-color > live-policy-docker.log 2>&1 || true
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safe-ir-milestone-2-replay
+          path: |
+            lab/results/
+            target/surefire-reports/
+            lab/target/surefire-reports/
+            live-policy-docker.log
+          if-no-files-found: warn
+      - name: Stop and remove disposable lab
+        if: always()
+        run: docker compose -f docker-compose.lab.yml down --volumes --remove-orphans
+      - name: Prepare and validate citation metadata and evidence
+        run: |
+          set -euo pipefail
+          python3 -m pip install cffconvert
+          python3 - <<'PY'
+          from pathlib import Path
+          from datetime import datetime, timezone
+          p = Path("CITATION.cff")
+          s = p.read_text()
+          for old, new in [
+              ('releases/tag/v0.1.0', 'releases/tag/v0.2.0'),
+              ('version: 0.1.0', 'version: 0.2.0'),
+              ('date-released: "2026-11-13"', 'date-released: "' + datetime.now(timezone.utc).date().isoformat() + '"'),
+          ]:
+              assert old in s, old
+              s = s.replace(old, new, 1)
+          p.write_text(s)
+          PY
+          cffconvert --validate
+          mkdir -p release-evidence
+          cp -r lab/results release-evidence/
+          cp -r target/surefire-reports release-evidence/root-tests
+          cp -r lab/target/surefire-reports release-evidence/lab-tests
+          cp live-policy-docker.log release-evidence/
+          printf 'Tested source commit: %s\n' "$GITHUB_SHA" > release-evidence/ENVIRONMENT.txt
+          java -version >> release-evidence/ENVIRONMENT.txt 2>&1
+          python3 --version >> release-evidence/ENVIRONMENT.txt
+          (cd release-evidence && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256 && sha256sum -c MANIFEST.sha256)
+          tar -czf safe-ir-v0.2.0-evidence.tar.gz release-evidence
+      - name: Publish validated release and citation metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CITATION.cff
+          git commit -m 'Update citation metadata for SAFE-IR v0.2.0'
+          git push origin HEAD:main
+          gh release create v0.2.0 --target "$(git rev-parse HEAD)" --title 'SAFE-IR v0.2.0 — Live-Lab Experimental Evaluation' --notes 'Research prototype only. Fresh CI evidence is attached; historical pilot evidence: https://doi.org/10.5281/zenodo.24373944. Preprint: https://arxiv.org/abs/2612.05996. The restricted executor clears injected faults, not real service restarts; actual scaling and production safety are not established. This run uses controlled proposals, not live Ollama inference.' safe-ir-v0.2.0-evidence.tar.gz
