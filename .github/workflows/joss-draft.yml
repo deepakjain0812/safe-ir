@@ -1,0 +1,51 @@
+name: JOSS draft PDF
+on:
+  push:
+    paths:
+      - 'paper/**'
+      - '.github/workflows/joss-draft.yml'
+  pull_request:
+    paths:
+      - 'paper/**'
+      - '.github/workflows/joss-draft.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate bibliography and citation keys
+        run: |
+          python -m pip install bibtexparser==1.4.3
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          import bibtexparser
+          raw = Path('paper/paper.bib').read_text()
+          entries = bibtexparser.loads(raw).entries
+          keys = [e['ID'] for e in entries]
+          assert len(keys) == len(set(keys)), 'Duplicate bibliography keys'
+          assert len(keys) == len(re.findall(r'^@\w+\s*\{', raw, re.M)), 'Unparsed bibliography entries'
+          for e in entries:
+              assert all(e.get(k) for k in ('title', 'author', 'url')), e
+          paper = Path('paper/paper.md').read_text()
+          cited = set(re.findall(r'@([\w-]+)', paper))
+          assert cited == set(keys), (cited - set(keys), set(keys) - cited)
+          print('Validated bibliography keys:', sorted(keys))
+          PY
+      - name: Build JOSS draft
+        uses: openjournals/openjournals-draft-action@master
+        with:
+          journal: joss
+          paper-path: paper/paper.md
+      - name: Upload manuscript preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: safe-ir-joss-draft
+          path: paper/paper.pdf
+          if-no-files-found: error
