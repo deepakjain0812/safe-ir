@@ -6,32 +6,70 @@ on:
     paths:
       - "docs/**"
       - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: safe-ir-pages
+  group: safe-ir-pages-${{ github.event.pull_request.number || 'publish' }}
   cancel-in-progress: true
 
 jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact: ${{ steps.select.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select an attempt-specific artifact
+        id: select
+        run: echo "artifact=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Upload research website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+          name: ${{ steps.select.outputs.artifact }}
+      - name: Verify the uploaded artifact is visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ steps.select.outputs.artifact }}
+        run: |
+          for attempt in {1..12}; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$ARTIFACT" \
+              --jq '.total_count') || count=unavailable
+            if [[ "$count" == 1 ]]; then exit 0; fi
+            echo "Attempt $attempt found $count matching artifacts"
+            sleep 5
+          done
+          echo "::error::Expected exactly one visible artifact named $ARTIFACT"
+          exit 1
+
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: upload
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
       - name: Set up GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload research website
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: docs
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # A deploy-only retry must use the original upload job's output.
+          artifact_name: ${{ needs.upload.outputs.artifact }}
