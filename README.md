@@ -13,6 +13,7 @@ SAFE-IR separates a replaceable remediation proposer (deterministic rules or loc
 | **v0.1.0 synthetic simulator** | Six predefined incidents, deterministic recovery oracle | Simulated action outcomes, **not** real incident restoration |
 | **v0.2.0 live lab (Milestone 1)** | Three Dockerized Spring Boot services with real HTTP traffic and controlled faults | Externally measured HTTP failures, latency and post-reset recovery |
 | **v0.2.0 ECRA integration (Milestone 2, PR #5)** | Live HTTP observations, captured rules/Ollama proposals, baseline-versus-ECRA replay | Controlled lab-only fault reset and independently probed service behavior, **not** validated production safety or MTTR |
+| **v0.3.0 under review** | Three policies replayed across 180 matched groups | [Measured trade-offs](CLAIMS-EVIDENCE.md) and [reproduction instructions](docs/research/V0.3.0-REPRODUCTION.md) |
 
 ## Research publication and open science
 
@@ -48,7 +49,7 @@ Five scenarios were labelled recovered without ECRA and two with ECRA; one versu
 
 
 
-**Diagram boundaries:** Each trial arm starts from a freshly reinjected fault and reuses the *same captured proposal*. The arms run sequentially; they are not a randomized study. ECRA does not grant arbitrary host or Docker access. The executor only clears a lab-injected fault when permitted, and **`RESTART_SERVICE` is a simulated label for that fault reset, not a process/container restart**. The external verifier checks actual HTTP responses, not a recovery oracle. There is no OpenTelemetry collector, production-grade human-approval identity/audit system, production executor, or live infrastructure restoration. A lab-only reviewer workflow is available through the dashboard.
+**v0.2.0 diagram boundaries:** Each trial arm starts from a freshly reinjected fault and reuses the *same captured proposal*. The arms run sequentially; they are not a randomized study. ECRA does not grant arbitrary host or Docker access. The executor only clears a lab-injected fault when permitted, and **`RESTART_SERVICE` is a simulated label for that fault reset, not a process/container restart**. The external verifier checks actual HTTP responses, not a recovery oracle. There is no OpenTelemetry collector, production-grade human-approval identity/audit system, production executor, or live infrastructure restoration. A lab-only reviewer workflow is available through the dashboard.
 
 ## Run the visual dashboard (recommended)
 
@@ -258,7 +259,7 @@ Modes: `RULES` (rules without ECRA), `UNGUARDED` (agent without ECRA), and `SAFE
 
 1. **Implemented as lab plumbing:** containerized microservices and fault injection; additional independent fault classes are still needed.
 2. **Partially implemented:** real HTTP status and latency probes and recovery after controlled fault resets; OpenTelemetry and actual production-like remediation are not implemented.
-3. **Partially implemented:** matched proposal capture/replay on five fixed lab scenarios; randomized and replicated comparisons are not implemented.
+3. v0.3.0 counterbalances replay order and repeats controlled scenarios. Independent field replication remains open.
 4. **Partially implemented:** external HTTP recovery verifier and lab-only human approval; durable approval audit, rollback and true process-level recovery remain unimplemented.
 5. Variability across independent workloads and documented uncertainty.
 6. Verifiable citations, a stronger literature review, and publication permission checks.

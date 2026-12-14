@@ -1,4 +1,20 @@
-# Published study evidence guide
+# Claims and evidence
+
+## v0.3.0 full evaluation under review
+
+[Verify the separate archives](docs/research/V0.3.0-REPRODUCTION.md) before using these counts. The [protocol](RESEARCH_PROTOCOL.md) defines the denominators. Each column names a field in summary.json under the indicated policy.
+
+| Policy | mutated | inappropriateMutation / scored | falseAuthorization / inappropriate | falseDenial / appropriate | recovered / degraded |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BASELINE | 135 | 75/180 | 105/105 | 0/75 | 90/105 |
+| ALLOWLIST | 135 | 75/180 | 75/105 | 0/75 | 90/105 |
+| ECRA | 60 | 15/180 | 15/105 | 0/75 | 45/105 |
+
+- In arms.json group by policy and case.family and sum score.inappropriateMutation. All 15 ECRA errors were dependency_upstream. Restarting Orders left the Inventory fault in place.
+- Compare score.recovered within matched groups. ECRA had 15 fewer recoveries in each of latency_only, incomplete_telemetry and stale_approval relative to either comparator. Rubric appropriateness and initial degradation classify different things despite two totals of 105.
+- In summary.json baseline refused = 30 reflects executor refusals after authorization. ECRA approvalRequired = 30, invalidated = 15 and pending = 0. Invalidation after a state change is separate from initial denial. Each policy recorded zero failed, skipped and violation entries. These checks cannot establish real-world safety.
+
+## Published study evidence guide
 
 This guide covers the original v0.1.0 synthetic study. The [current paper](https://arxiv.org/abs/2612.05996) also reports a separate v0.2.0 live-lab pilot. For that pilot, see the [live evidence archive](https://doi.org/10.5281/zenodo.24373944) and the [method and limitations](research-audit/LIVE-MODEL-REVIEW.md).
 
