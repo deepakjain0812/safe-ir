@@ -51,6 +51,17 @@ class HttpEvidenceCollectorTest {
         }
     }
 
+    @Test void incompleteSignalPreservesObservedFailure() throws Exception {
+        var raw = HttpEvidenceCollector.summarize("orders", List.of(new Probe(Instant.EPOCH, 1, 503)));
+        var metrics = new com.fasterxml.jackson.databind.ObjectMapper().readTree("""
+            {"service":"orders","faultMode":"INCOMPLETE"}
+            """);
+        var result = HttpEvidenceCollector.enrich(raw, metrics);
+        assertFalse(result.chain().complete());
+        assertEquals(1, result.chain().failed());
+        assertEquals(raw.probes(), result.probes());
+    }
+
     @Test void rejectsExternalTargetsBeforeProbing() {
         assertThrows(IllegalArgumentException.class,
             () -> new HttpEvidenceCollector().collect("https://example.org"));

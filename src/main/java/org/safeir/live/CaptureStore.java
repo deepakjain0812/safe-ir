@@ -1,6 +1,10 @@
 package org.safeir.live;
 
 import java.time.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import org.safeir.model.Domain.Proposal;
@@ -11,6 +15,17 @@ import org.springframework.beans.factory.annotation.Value;
 @org.springframework.stereotype.Component
 @ConditionalOnProperty(name = "safeir.lab.enabled", havingValue = "true")
 public final class CaptureStore {
+    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
+
+    public static String hash(Captured capture) {
+        try {
+            byte[] bytes = JSON.writeValueAsBytes(capture);
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException | JsonProcessingException error) {
+            throw new IllegalStateException("Cannot bind captured proposal", error);
+        }
+    }
+
     public record Captured(String id, String service, Proposal proposal, Instant created,
                            String proposerId, String proposerVersion, EvidenceSnapshot evidence) {}
     private record Entry(Captured capture, Set<String> arms) {}

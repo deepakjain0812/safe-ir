@@ -1,14 +1,9 @@
 package org.safeir.approval;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.safeir.evidence.EvidenceCollector;
 import org.safeir.execution.*;
 import org.safeir.live.CaptureStore;
@@ -20,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 
 /** One immutable ECRA approval per capture. A failed or uncertain attempt is never retried. */
 public final class ApprovalService {
-    private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules();
     private final ConcurrentHashMap<String, ApprovalRecord> records = new ConcurrentHashMap<>();
     private final CaptureStore captures;
     private final PolicyRegistry policies;
@@ -37,20 +31,11 @@ public final class ApprovalService {
         this.clock = clock;
     }
 
-    private static String hash(Captured capture) {
-        try {
-            byte[] bytes = JSON.writeValueAsBytes(capture);
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException | JsonProcessingException error) {
-            throw new IllegalStateException("Cannot bind captured proposal", error);
-        }
-    }
-
     public void open(Captured capture, Evidence evidence, AuthorizationPolicy policy) {
         records.putIfAbsent(capture.id(), new ApprovalRecord(capture.id(), capture.service(),
             capture.proposal().action().name(), capture.proposal().source(), evidence, clock.instant(),
             "PENDING", null, null, policy.id(), policy.version(), captures.expiresAt(capture),
-            hash(capture), executor.profile().name(), false, false, false, null));
+            CaptureStore.hash(capture), executor.profile().name(), false, false, false, null));
     }
 
     public ApprovalRecord get(String id) { return records.get(id); }
@@ -91,7 +76,7 @@ public final class ApprovalService {
     private ResponseEntity<?> revalidate(ApprovalRecord a) {
         Captured capture = captures.get(a.captureId());
         AuthorizationPolicy policy = policies.require(a.policyId());
-        if (capture == null || !a.captureHash().equals(hash(capture))
+        if (capture == null || !a.captureHash().equals(CaptureStore.hash(capture))
                 || !capture.service().equals(a.service()) || !a.service().equals(a.evidence().service())
                 || capture.proposal().action() != Action.SCALE_UP || !a.action().equals(Action.SCALE_UP.name())
                 || !"ECRA".equals(policy.id()) || !a.policyVersion().equals(policy.version())

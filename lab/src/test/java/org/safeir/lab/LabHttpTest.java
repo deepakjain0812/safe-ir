@@ -45,6 +45,13 @@ class LabHttpTest {
         mvc.perform(get("/api/work")).andExpect(status().isOk());
     }
 
+    @Test void strictRejectsExperimentalIncompleteSignal() throws Exception {
+        mvc.perform(post("/lab/admin/fault").header("X-Lab-Token", "test-lab")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"mode\":\"INCOMPLETE\",\"delayMs\":0}"))
+            .andExpect(status().isBadRequest());
+    }
+
     @Test void invalidDelayIsRejected() throws Exception {
         mvc.perform(post("/lab/admin/fault").header("X-Lab-Token", "test-lab")
                 .contentType(MediaType.APPLICATION_JSON)

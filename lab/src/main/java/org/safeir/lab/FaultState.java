@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class FaultState {
-    public enum Mode { NONE, ERROR, LATENCY }
+    public enum Mode { NONE, ERROR, LATENCY, INCOMPLETE }
     public record Snapshot(Mode mode, long delayMs, long revision) {}
     private final AtomicReference<Snapshot> current =
         new AtomicReference<>(new Snapshot(Mode.NONE, 0, 0));
@@ -78,7 +78,7 @@ public class FaultState {
     public synchronized LabMetrics metrics(String role) {
         var fault = snapshot();
         return new LabMetrics(role, requestCount(), failureCount(), fault.mode().name(),
-            fault.revision(), restartCount, !restarting() && fault.mode() != Mode.ERROR,
+            fault.revision(), restartCount, !restarting() && fault.mode() != Mode.ERROR && fault.mode() != Mode.INCOMPLETE,
             capacity == 0 ? null : capacity, capacity == 0 ? null : queueDepth);
     }
 

@@ -47,7 +47,7 @@ public class LabController {
                     .body(Map.of("service", role, "error", "interrupted"));
             }
         }
-        if (fault.mode() == FaultState.Mode.ERROR) {
+        if (fault.mode() == FaultState.Mode.ERROR || fault.mode() == FaultState.Mode.INCOMPLETE) {
             faults.record(true);
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("service", role, "error", "injected_failure"));
