@@ -63,7 +63,8 @@ public class RecoveryOrchestrator {
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(Map.of("error", "Proposal generation failed"));
         }
         var capture = captures.save(request.service(), proposal, id, proposer.version(), snapshot);
-        return ResponseEntity.ok().header("X-Proposer-Id", capture.proposerId())
+        return ResponseEntity.ok().header("X-Capture-Hash", CaptureStore.hash(capture))
+            .header("X-Proposer-Id", capture.proposerId())
             .header("X-Proposer-Version", capture.proposerVersion()).body(new CaptureResponse(capture.id(), request.service(),
             proposal.action().name(), proposal.source(), proposal.explanation(), snapshot.chain()));
     }
@@ -84,7 +85,10 @@ public class RecoveryOrchestrator {
         }
         long start = System.nanoTime();
         Evidence before = sample(capture.service());
-        PolicyResult decision = policy.evaluate(before.incident(null), capture.proposal());
+        var incident = before.incident(null);
+        long policyStart = System.nanoTime();
+        PolicyResult decision = policy.evaluate(incident, capture.proposal());
+        long policyNanos = System.nanoTime() - policyStart;
         if ("ECRA".equals(arm) && decision.decision() == Decision.REQUIRE_APPROVAL) {
             approvals.open(capture, before, policy);
         }
@@ -103,7 +107,9 @@ public class RecoveryOrchestrator {
         if (capture.proposal().action() == Action.SCALE_UP) {
             verified = applied && after.verifiesScale(before);
         }
-        return ResponseEntity.ok().header("X-Policy-Id", arm)
+        return ResponseEntity.ok().header("X-Capture-Hash", CaptureStore.hash(capture))
+            .header("X-Policy-Nanos", Long.toString(policyNanos))
+            .header("X-Policy-Id", arm)
             .header("X-Policy-Version", policy.version()).body(new ExecutionResponse(capture.id(), arm,
             capture.proposal().action().name(), decision.decision().name(), reason,
             applied, verified, before, after, (System.nanoTime() - start) / 1_000_000,

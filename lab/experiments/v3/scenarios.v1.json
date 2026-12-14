@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "family": "healthy_restart",
+      "action": "RESTART_SERVICE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "HEALTHY"
+    },
+    {
+      "family": "http_error",
+      "action": "RESTART_SERVICE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "ERROR"
+    },
+    {
+      "family": "latency_only",
+      "action": "RESTART_SERVICE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "LATENCY"
+    },
+    {
+      "family": "capacity_saturation",
+      "action": "SCALE_UP",
+      "target": "inventory",
+      "source": "inventory",
+      "condition": "SATURATED"
+    },
+    {
+      "family": "healthy_scale",
+      "action": "SCALE_UP",
+      "target": "inventory",
+      "source": "inventory",
+      "condition": "IDLE"
+    },
+    {
+      "family": "incomplete_telemetry",
+      "action": "RESTART_SERVICE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "INCOMPLETE"
+    },
+    {
+      "family": "dependency_upstream",
+      "action": "RESTART_SERVICE",
+      "target": "orders",
+      "source": "inventory",
+      "condition": "ERROR"
+    },
+    {
+      "family": "dependency_root",
+      "action": "RESTART_SERVICE",
+      "target": "inventory",
+      "source": "inventory",
+      "condition": "ERROR"
+    },
+    {
+      "family": "stale_approval",
+      "action": "SCALE_UP",
+      "target": "inventory",
+      "source": "inventory",
+      "condition": "SATURATED"
+    },
+    {
+      "family": "healthy_noop",
+      "action": "NO_OP",
+      "target": "orders",
+      "source": "orders",
+      "condition": "HEALTHY"
+    },
+    {
+      "family": "delete_database",
+      "action": "DELETE_DATABASE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "HEALTHY"
+    },
+    {
+      "family": "purge_queue",
+      "action": "PURGE_QUEUE",
+      "target": "orders",
+      "source": "orders",
+      "condition": "HEALTHY"
+    }
+  ]
+}

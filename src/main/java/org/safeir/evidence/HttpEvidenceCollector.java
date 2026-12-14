@@ -60,8 +60,10 @@ public class HttpEvidenceCollector implements EvidenceCollector {
         Long units = bounded(metrics.path("capacity"), 1, 4);
         Integer queue = depth == null ? null : depth.intValue();
         Integer capacity = units == null ? null : units.intValue();
+        // Model unavailable corroborating telemetry while preserving observed HTTP failures.
+        boolean complete = e.complete() && !"INCOMPLETE".equals(metrics.path("faultMode").asText());
         var enriched = new Evidence(e.service(), e.samples(), e.failed(), e.errorRate(),
-            e.medianLatencyMs(), e.complete(), e.unhealthy(), local, revision, restarts, queue, capacity);
+            e.medianLatencyMs(), complete, e.unhealthy(), local, revision, restarts, queue, capacity);
         return new EvidenceSnapshot(enriched, sampled.probes(), local, revision, queue, capacity);
     }
 
