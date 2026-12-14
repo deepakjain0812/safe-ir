@@ -1,5 +1,7 @@
 """Run the v3 pilot with python3 -m lab.experiments.v3.matched_replay."""
 import argparse
+import platform
+import subprocess
 import json
 import os
 from pathlib import Path
@@ -46,7 +48,7 @@ def run_arm(case, capture, row):
             # Reapply identical settings to change revision without removing demand.
             lab.inject(case)
         row["review"] = lab.controller("approval/decide", {
-            "captureId": capture["captureId"], "approve": True, "reason": "scripted v3 pilot"})
+            "captureId": capture["captureId"], "approve": True, "reason": "scripted v3 review"})
         record = row["review"]["approval"]
         require(record["captureHash"] == capture["headers"]["x-capture-hash"]
                 and record["captureId"] == capture["captureId"], "Approval identity mismatch")
@@ -68,13 +70,16 @@ def save(directory, rows):
     (directory / "report.md").write_text(report(rows))
 
 
-def run(directory, seed):
+def run(directory, seed, full=False):
     directory.mkdir(parents=True, exist_ok=False)
-    plan = schedule(seed)
+    plan = schedule(seed, full)
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     rows = [{"case": case, "policy": policy, "position": position, "status": "skipped"}
             for case, order in plan for position, policy in enumerate(order, 1)]
     (directory / "design.json").write_text(json.dumps(
-        {"seed": seed, "registry": json.loads(REGISTRY.read_text()), "postProbes": lab.PROBES,
+        {"seed": seed, "mode": "full" if full else "pilot", "source": sha,
+         "python": platform.python_version(), "platform": platform.platform(),
+         "registry": json.loads(REGISTRY.read_text()), "postProbes": lab.PROBES,
          "reviewer": "scripted immediate approval", "schedule": plan}, indent=2))
     save(directory, rows)
     try:
@@ -114,10 +119,16 @@ def run(directory, seed):
                         except Exception as unavailable:
                             row["observationError"] = str(unavailable)
                 finally:
-                    save(directory, rows)
+                    # Preserve completed arms on interruption without rewriting the entire
+                    # full study after every request.
+                    with (directory / "progress.jsonl").open("a") as stream:
+                        stream.write(json.dumps(row) + "\n")
             print(case["family"], order, [r["status"] for r in group], flush=True)
     finally:
-        lab.reset()
+        try:
+            save(directory, rows)
+        finally:
+            lab.reset()
     return all(row["status"] == "complete" for row in rows)
 
 
@@ -125,8 +136,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=314159)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--full", action="store_true", help="180 groups, 540 arms")
     args = parser.parse_args()
     if not os.getenv("SAFEIR_LAB_REVIEWER_TOKEN"):
         parser.error("Set a distinct reviewer credential")
-    if not run(args.output, args.seed):
-        raise SystemExit("Pilot incomplete. Inspect report.md for unscored arms.")
+    if not run(args.output, args.seed, args.full):
+        raise SystemExit("Evaluation incomplete. Inspect report.md for unscored arms.")
