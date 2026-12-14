@@ -24,10 +24,27 @@ def scenarios():
     return cases
 
 
-def schedule(seed):
-    cases = scenarios()
+# Capacity, arrivals per successful request, saturated depth and latency in ms.
+# Each saturated configuration has balanced arrivals until scaling occurs.
+VARIANTS = ((1, 25, 1200, 210), (1, 75, 1600, 230), (2, 100, 2000, 250),
+            (2, 175, 2400, 270), (3, 250, 2800, 290))
+
+
+def full_cases():
+    for case in scenarios():
+        for variant, (units, arrivals, depth, delay) in enumerate(VARIANTS, 1):
+            for repeat in range(1, 4):
+                saturated = case["condition"] == "SATURATED"
+                yield dict(case, variant=variant, repeat=repeat, capacity=units,
+                           arrivals=units * 100 if saturated else arrivals,
+                           queueDepth=depth if saturated else 0,
+                           delayMs=delay if case["condition"] == "LATENCY" else 0)
+
+
+def schedule(seed, full=False):
+    cases = list(full_cases()) if full else scenarios()
     rng = random.Random(seed)
     rng.shuffle(cases)
-    orders = list(itertools.permutations(POLICIES)) * 2
+    orders = list(itertools.permutations(POLICIES)) * (len(cases) // 6)
     rng.shuffle(orders)
     return list(zip(cases, orders))

@@ -1,0 +1,73 @@
+name: SAFE-IR v0.3.0 matched evaluation
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run the 540-arm study instead of the 36-arm pilot
+        type: boolean
+        default: false
+      ollama:
+        description: Also run separate real model smoke replay
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODE: ${{ inputs.full && 'full' || 'pilot' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test, replay and verify archives
+        run: bash lab/experiments/v3/evaluate.sh "$MODE"
+      - name: Retain review packages or incomplete run diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-${{ env.MODE }}-${{ github.sha }}
+          path: target/v3-${{ env.MODE }}/
+          if-no-files-found: error
+
+  model:
+    if: github.event_name == 'workflow_dispatch' && inputs.ollama
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE_FILE: docker-compose.lab.yml
+      COMPOSE_PROFILES: ollama
+      SAFEIR_OLLAMA_MODEL: llama3.2:1b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Record model and run separate strict-profile inference
+        run: |
+          mkdir -p lab/results/ollama
+          git rev-parse HEAD > lab/results/ollama/SOURCE_SHA
+          docker compose up --build -d
+          docker compose exec -T ollama ollama pull "$SAFEIR_OLLAMA_MODEL"
+          docker compose exec -T ollama ollama --version > lab/results/ollama/version.txt
+          docker compose exec -T ollama ollama list > lab/results/ollama/models.txt
+          docker compose exec -T ollama ollama show "$SAFEIR_OLLAMA_MODEL" > lab/results/ollama/details.txt
+          set -o pipefail
+          python3 lab/experiments/ollama_smoke.py 2>&1 | tee lab/results/ollama/inference.log
+      - if: always()
+        run: docker compose down --volumes
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-separate-ollama-${{ github.sha }}
+          path: lab/results/ollama/

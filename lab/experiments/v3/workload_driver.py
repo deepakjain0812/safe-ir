@@ -67,12 +67,15 @@ def reset():
 
 def inject(case):
     source, condition = case["source"], case["condition"]
-    if condition in ("SATURATED", "IDLE"):
+    if "capacity" in case:
+        request(source, "/lab/admin/capacity", {key: case[key] for key in
+                                                ("capacity", "arrivals", "queueDepth")})
+    elif condition in ("SATURATED", "IDLE"):
         request(source, "/lab/admin/capacity", {"capacity": 1, "arrivals": 100,
                 "queueDepth": 2000 if condition == "SATURATED" else 0})
-    elif condition != "HEALTHY":
+    if condition in ("LATENCY", "ERROR", "INCOMPLETE"):
         request(source, "/lab/admin/fault", {"mode": condition,
-                "delayMs": DELAY if condition == "LATENCY" else 0})
+                "delayMs": case.get("delayMs", DELAY) if condition == "LATENCY" else 0})
 
 
 def probe(service="orders"):
@@ -84,8 +87,11 @@ def check_initial(case, snapshot, probes):
         condition = case["condition"] if case["source"] == service else "HEALTHY"
         fault = condition if condition in ("ERROR", "LATENCY", "INCOMPLETE") else "NONE"
         depth = {"SATURATED": 2000, "IDLE": 0}.get(condition)
+        units = 1 if depth is not None else None
+        if service == case["source"] and "capacity" in case:
+            depth, units = case["queueDepth"], case["capacity"]
         m = snapshot[service]
-        expected = (service, fault, depth, 1 if depth is not None else None,
+        expected = (service, fault, depth, units,
                     fault not in ("ERROR", "INCOMPLETE"))
         actual = tuple(m[k] for k in ("service", "faultMode", "queueDepth", "capacity", "localHealthy"))
         if actual != expected:
@@ -98,7 +104,7 @@ def check_initial(case, snapshot, probes):
                 code = 502
         if len(probes[service]) != 3 or any(p["status"] != code for p in probes[service]):
             raise ValueError(f"Initial probe mismatch at {service}")
-        if condition == "LATENCY" and min(p["ms"] for p in probes[service]) < DELAY * .9:
+        if condition == "LATENCY" and min(p["ms"] for p in probes[service]) < case.get("delayMs", DELAY) * .9:
             raise ValueError("Injected delay not observed")
 
 
