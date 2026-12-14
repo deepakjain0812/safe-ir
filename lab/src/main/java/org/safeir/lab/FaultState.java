@@ -55,6 +55,17 @@ public class FaultState {
             queueDepth = Math.clamp(queueDepth + arrivals - 100 * capacity, 0, MAX_QUEUE);
     }
 
+    private final java.util.Map<java.util.UUID, Long> appliedApprovals = new java.util.HashMap<>();
+
+    public synchronized boolean approvedScale(long revision, java.util.UUID captureId, long expires) {
+        long now = System.currentTimeMillis();
+        appliedApprovals.values().removeIf(deadline -> deadline <= now);
+        if (captureId == null || appliedApprovals.containsKey(captureId)
+                || System.currentTimeMillis() >= expires || !scaleUp(revision)) return false;
+        appliedApprovals.put(captureId, expires);
+        return true;
+    }
+
     public synchronized boolean scaleUp(long expectedRevision) {
         var fault = snapshot();
         if (capacity == 0 || capacity >= MAX_CAPACITY || restarting()

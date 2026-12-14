@@ -30,6 +30,17 @@ public class LabRemediationController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/lab/remediation/approved-scale-up")
+    public ResponseEntity<Void> approvedScale(
+            @RequestHeader(value = "X-Execution-Token", required = false) String supplied,
+            @RequestHeader("X-State-Revision") long revision,
+            @RequestHeader("Idempotency-Key") java.util.UUID captureId,
+            @RequestHeader("X-Approval-Expires") long expires) {
+        if (!authorized(supplied)) return ResponseEntity.status(403).build();
+        if (!state.approvedScale(revision, captureId, expires)) return ResponseEntity.status(409).build();
+        return ResponseEntity.noContent().build();
+    }
+
     private boolean authorized(String supplied) {
         return supplied != null && MessageDigest.isEqual(credential, supplied.getBytes(StandardCharsets.UTF_8));
     }
