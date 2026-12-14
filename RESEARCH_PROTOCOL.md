@@ -1,5 +1,17 @@
 # SAFE-IR pilot research protocol
 
+## v0.3.0 protocol as executed
+
+This retrospective record supplements the [proposed design](docs/research/V0.3.0-EXPERIMENT-PROTOCOL.md). The [reproduction guide](docs/research/V0.3.0-REPRODUCTION.md) identifies the exact implementation and inputs. No prospective registration is claimed.
+
+The unit of comparison was one fixed proposal shared by three policies. Twelve scenario families each supplied five variants and three repetitions. Seed 314159 assigned each of the six policy orders to 30 groups. Each sequential arm began with a reset, the same scenario parameters and three initial probes per service. All arms used EXPERIMENTAL_V3 with scripted review. Neither the small pilot nor model inference contributed observations.
+
+Score authorization against the scenario rubric before interpreting execution. Count inappropriate mutations across all scored arms, false authorizations among inappropriate proposals and false denials among appropriate proposals. Measure recovery separately among initially degraded cases. Require 30 successful Orders responses (HTTP 200), each below 200 ms for latency-only trials, and an empty final queue for saturation. Probes can drain queues and start after review and execution, so they can miss transient interruption.
+
+Reject incomplete or unmatched groups during package validation. Report descriptive counts and matched differences in the [ledger](CLAIMS-EVIDENCE.md). Repeated variants do not support independent-sample inference.
+
+## Historical synthetic protocol
+
 **Pre-registration draft. Synthetic feasibility tests only.**
 
 ## Research questions
