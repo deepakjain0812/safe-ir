@@ -1,0 +1,88 @@
+name: Publish SAFE-IR v0.3.0
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful full evaluation run ID on main
+        required: true
+        type: string
+      manifest:
+        description: Approved SHA-256 of the SHA256SUMS file
+        required: true
+        type: string
+      confirmation:
+        description: Type PUBLISH v0.3.0 only after owner approval
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: release-v0.3.0
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'PUBLISH v0.3.0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify approved run and rebuild both archives
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          DIGEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '
+              .path == ".github/workflows/v3-evaluation.yml" and
+              .event == "workflow_dispatch" and .head_branch == "main" and
+              .head_sha == $sha and .conclusion == "success"'
+          gh run download "$RUN_ID" -n "v3-full-$GITHUB_SHA" -D target/review
+          printf '%s  %s\n' "$DIGEST" target/review/package/SHA256SUMS | sha256sum -c -
+          python3 -m lab.experiments.v3.package_evidence target/review/full target/verified
+          cmp target/review/package/SHA256SUMS target/verified/SHA256SUMS
+          test "$(unzip -p target/verified/safe-ir-evidence.zip SOURCE_SHA)" = "$GITHUB_SHA"
+          unzip -p target/verified/safe-ir-evidence.zip design.json | jq -e '.mode == "full"'
+          cp docs/releases/v0.3.0.md target/verified/notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/verified/
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish approved assets once
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          printf '%s  SHA256SUMS\n' "$DIGEST" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/v0.3.0" --jq 'map(select(.ref == "refs/tags/v0.3.0")) | length')" = 0
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name' > releases.txt
+          if grep -Fxq v0.3.0 releases.txt; then exit 1; fi
+          gh release create v0.3.0 --target "$GITHUB_SHA" --title "SAFE-IR v0.3.0" \
+            --notes-file notes.md safe-ir-source.tar safe-ir-evidence.zip SHA256SUMS
