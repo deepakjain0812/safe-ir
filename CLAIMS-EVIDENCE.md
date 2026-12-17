@@ -1,6 +1,8 @@
 # Claims and evidence
 
-## v0.3.0 full evaluation under review
+## v0.3.0 full evaluation
+
+The [software](https://doi.org/10.5281/zenodo.25336910) and [dataset](https://doi.org/10.5281/zenodo.25338071) archive the [GitHub evaluation](https://github.com/deepakjain0812/safe-ir/actions/runs/49675416937) at `0526b6d`. Its 540 scores match the earlier Phase 6 study at `5082d22`. Capture IDs, timings and file hashes are specific to each run.
 
 [Verify the separate archives](docs/research/V0.3.0-REPRODUCTION.md) before using these counts. The [protocol](RESEARCH_PROTOCOL.md) defines the denominators. Each column names a field in summary.json under the indicated policy.
 

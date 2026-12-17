@@ -2,7 +2,10 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.05996-b31b1b.svg)](https://arxiv.org/abs/2612.05996)
 
-**Research publication:** [arXiv:2612.05996](https://arxiv.org/abs/2612.05996) · [Full abstract and preprint PDF](https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html) · [Current Zenodo DOI](https://doi.org/10.5281/zenodo.24372409) · [Research website](https://deepakjain0812.github.io/safe-ir/)
+[![Software DOI](docs/software-doi.svg)](https://doi.org/10.5281/zenodo.25336910)
+[![Dataset DOI](docs/dataset-doi.svg)](https://doi.org/10.5281/zenodo.25338071)
+
+**Research publication:** [arXiv:2612.05996](https://arxiv.org/abs/2612.05996) · [Full abstract and preprint PDF](https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html) · [Preprint DOI](https://doi.org/10.5281/zenodo.24372409) · [Research website](https://deepakjain0812.github.io/safe-ir/)
 
 **Open research prototype — [v0.3.0 release notes](docs/releases/v0.3.0.md) and [archive review](docs/releases/REVIEW.md). Not suitable for production incident response.**
 
@@ -13,18 +16,20 @@ SAFE-IR separates a replaceable remediation proposer (deterministic rules or loc
 | **v0.1.0 synthetic simulator** | Six predefined incidents, deterministic recovery oracle | Simulated action outcomes, **not** real incident restoration |
 | **v0.2.0 live lab (Milestone 1)** | Three Dockerized Spring Boot services with real HTTP traffic and controlled faults | Externally measured HTTP failures, latency and post-reset recovery |
 | **v0.2.0 ECRA integration (Milestone 2, PR #5)** | Live HTTP observations, captured rules/Ollama proposals, baseline-versus-ECRA replay | Controlled lab-only fault reset and independently probed service behavior, **not** validated production safety or MTTR |
-| **v0.3.0 under review** | Three policies replayed across 180 matched groups | [Measured trade-offs](CLAIMS-EVIDENCE.md) and [reproduction instructions](docs/research/V0.3.0-REPRODUCTION.md) |
+| **v0.3.0 matched evaluation** | Three policies replayed across 180 matched groups | [Measured trade-offs](CLAIMS-EVIDENCE.md) and [reproduction instructions](docs/research/V0.3.0-REPRODUCTION.md) |
 
 ## Research publication and open science
 
 The [current paper PDF](https://arxiv.org/pdf/2612.05996) covers the original v0.1.0 synthetic study and a preliminary v0.2.0 live-model evaluation. It is also available as a [Zenodo preprint](https://doi.org/10.5281/zenodo.24372409).
 
-**Evidence archives:**
+The [v0.3.0 software](https://doi.org/10.5281/zenodo.25336910) and [experimental evidence](https://doi.org/10.5281/zenodo.25338071) cover a later fixed-proposal comparison. ECRA made fewer inappropriate changes (15/180 versus 75/180 for each comparator) and recovered fewer degraded trials (45/105 versus 90/105).
+
+**Earlier evidence archives**
 
 - [v0.1.0 synthetic study](https://doi.org/10.5281/zenodo.24206339): per-run records and simulated outcomes for the original six scenarios.
 - [v0.2.0 live-lab pilot](https://doi.org/10.5281/zenodo.24373944): records of captured proposals, authorization decisions, and external HTTP health checks for five matched lab scenarios.
 
-See the [machine-readable claim ledger](PAPER-NUMBERS.csv), [synthetic study evidence guide](CLAIMS-EVIDENCE.md), and [audit reproduction instructions](research-audit/README.md).
+See the [machine-readable claim ledger](PAPER-NUMBERS.csv), [claims and evidence guide](CLAIMS-EVIDENCE.md), and [audit reproduction instructions](research-audit/README.md).
 
 The historical synthetic evaluation contains 180 runs across six scenarios and three modes, with ten repeats per cell. Ten JUnit tests passed; the archived smoke report records four passing HTTP checks. The author-side [official osaudit run](https://github.com/deepakjain0812/safe-ir/actions/runs/44316608516) succeeded with zero numerical findings. The [November 19 automated review](https://github.com/monperrus/arxiv-endorsement/pull/66#issuecomment-7001362328) passed Gates 1, 2, 4 and 5; Gate 3 was unresolved in that historical review. The preprint is now publicly available on arXiv; this is not formal peer review or production validation.
 
@@ -287,6 +292,8 @@ docker-compose.lab.yml  Isolated multi-service lab, controller, optional Ollama
 **Publication:** Verify employer intellectual-property and external-publication requirements before treating this repository as a citable research artifact.
 
 ## Citation
+
+For v0.3.0 cite [the software](https://doi.org/10.5281/zenodo.25336910) when using the code and [the dataset](https://doi.org/10.5281/zenodo.25338071) when reporting the 540 trial results. [Download BibTeX](docs/safe-ir.bib) for both records and the preprint.
 
 D. K. Jain, "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery," arXiv:2612.05996, 2026. https://arxiv.org/abs/2612.05996. Earlier Zenodo version: 10.5281/zenodo.24372409.
 

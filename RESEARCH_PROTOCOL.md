@@ -2,7 +2,7 @@
 
 ## v0.3.0 protocol as executed
 
-This retrospective record supplements the [proposed design](docs/research/V0.3.0-EXPERIMENT-PROTOCOL.md). The [reproduction guide](docs/research/V0.3.0-REPRODUCTION.md) identifies the exact implementation and inputs. No prospective registration is claimed.
+This retrospective record supplements the [proposed design](docs/research/V0.3.0-EXPERIMENT-PROTOCOL.md). The public [software](https://doi.org/10.5281/zenodo.25336910) and [dataset](https://doi.org/10.5281/zenodo.25338071) document the release replication. The [reproduction guide](docs/research/V0.3.0-REPRODUCTION.md) identifies the exact implementation and inputs. No prospective registration is claimed.
 
 The unit of comparison was one fixed proposal shared by three policies. Twelve scenario families each supplied five variants and three repetitions. Seed 314159 assigned each of the six policy orders to 30 groups. Each sequential arm began with a reset, the same scenario parameters and three initial probes per service. All arms used EXPERIMENTAL_V3 with scripted review. Neither the small pilot nor model inference contributed observations.
 

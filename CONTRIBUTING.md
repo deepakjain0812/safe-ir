@@ -75,3 +75,5 @@ Open a pull request against main. Maintainer review and passing relevant CI chec
 Contributions are made under the repository's [Apache License 2.0](LICENSE). Preserve applicable copyright and attribution notices. For substantial research contributions, discuss appropriate credit and authorship based on actual contributions; a pull request does not automatically establish paper authorship.
 
 To cite SAFE-IR, see [CITATION.cff](CITATION.cff), the [preprint](https://arxiv.org/abs/2612.05996), and the [versioned releases](https://github.com/deepakjain0812/safe-ir/releases). Identify the exact software revision and relevant evidence archive when reporting results.
+
+For v0.3.0, [verify the archived results](docs/research/V0.3.0-REPRODUCTION.md) before comparing a new run. Cite the [software](https://doi.org/10.5281/zenodo.25336910) and [dataset](https://doi.org/10.5281/zenodo.25338071) separately.

@@ -54,9 +54,9 @@ The November 19 live-model evaluation recorded actual local Ollama llama3.2:1b p
 
 The v0.2.0 software release [@safeirsoftware] includes a fresh controlled-proposal CI evidence package with test reports, experimental outputs and a checksum manifest. Historical synthetic and live-model evidence is linked in the repository documentation. The materials provide a concrete starting point for reproducing the policy comparisons, adding scenarios and evaluating alternative authorization rules. Independent adoption and citations have not been established. The experiments are preliminary and do not establish production safety, statistical significance or improved mean time to recovery.
 
-## Controlled comparison under review
+## Controlled comparison
 
-The v0.3.0 evaluation compared a permissive baseline, an action allowlist and ECRA using the experimental profile. Twelve scenario families, five variants per family and three repetitions yielded 180 matched groups. Each group replayed one fixed proposal in all three arms. Each of the six possible orders occurred 30 times. The [claims ledger](https://github.com/deepakjain0812/safe-ir/blob/main/CLAIMS-EVIDENCE.md) identifies the evidence fields and links to the archive checksums.
+The v0.3.0 evaluation [@safeir030] compared a permissive baseline, an action allowlist and ECRA using the experimental profile. Twelve scenario families, five variants per family and three repetitions yielded 180 matched groups. Each group replayed one fixed proposal in all three arms. Each of the six possible orders occurred 30 times. The archived dataset [@safeirdata030] contains the observations, decisions and verification results from a release replication that reproduced all 540 trial scores.
 
 The baseline authorized all 105 inappropriate proposals and the allowlist authorized 75. Executor refusals meant that both produced 75 inappropriate mutations in 180 trials. ECRA produced 15 in 180. All 15 occurred when Orders returned errors because Inventory had failed. The observations justified concern about Orders but did not identify the service responsible for the failure. Restarting Orders left the dependency fault unresolved.
 

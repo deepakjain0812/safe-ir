@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use SAFE-IR in a publication, please cite the preprint below and identify the software revision used. Synthetic evidence (v0.1.0): https://doi.org/10.5281/zenodo.24206339. Live-lab evidence (v0.2.0): https://doi.org/10.5281/zenodo.24373944."
+message: "Cite the software DOI for v0.3.0 and the dataset DOI for the matched evaluation. The preferred citation below describes the earlier preprint."
 title: "SAFE-IR: Evidence-Constrained Agentic Incident Recovery"
 type: software
 authors:
@@ -11,6 +11,18 @@ repository-code: "https://github.com/deepakjain0812/safe-ir"
 url: "https://github.com/deepakjain0812/safe-ir/releases/tag/v0.3.0"
 version: "0.3.0"
 license: Apache-2.0
+date-released: "2026-12-16"
+doi: "10.5281/zenodo.25336910"
+references:
+  - type: data
+    title: "SAFE-IR v0.3.0 — Experimental Evidence for Evidence-Constrained Authorization in Agentic Incident Recovery"
+    authors:
+      - family-names: Jain
+        given-names: Deepak Kumar
+    doi: "10.5281/zenodo.25338071"
+    version: "0.3.0"
+    year: 2026
+    url: "https://doi.org/10.5281/zenodo.25338071"
 preferred-citation:
   type: article
   title: "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery"
