@@ -1,4 +1,6 @@
-# SAFE-IR v0.1.0 research audit
+# SAFE-IR research audit
+
+## Historical v0.1.0 audit
 
 Status: corrected author-side osaudit 0.7.0 passed on November 18. The November 19 independent automated review passed Gates 4 and 5 (13/14 numerical claims traced); Gate 3 remains unresolved. These results apply to the original PDF identified below, not a later manuscript revision.
 
@@ -14,16 +16,42 @@ All 16 internal manifest entries verified against the supplied supplement. Recou
 
 These are historical, deterministic synthetic observations, not independent trials or production restoration measurements. No retrospective preregistration or historical osaudit provenance is asserted.
 
-## Reproduce the audit
+## Reproduce the arXiv v2 audit
 
-From the repository root, using Python 3.13 and Poppler pdftotext:
+Use a clean, full clone with Python 3.13 and Poppler pdftotext. Run from the
+repository root in a disposable checkout because the commands regenerate
+historical result files. Leave those generated changes out of commits.
+
+The [v0.3.0 dataset](https://doi.org/10.5281/zenodo.25338071) contains a ZIP
+inside an XZ wrapper. The release ZIP below is the same inner archive.
+The instrument verifies its SHA-256 before reading JSON and checks the source
+commit, complete schedule, shared captures, post-action probes and scores.
+It applies the outcome rubric again and compares the totals with summary.json.
+Only cells with consistent decisions, review outcomes and scores contribute
+one observation per family and policy. The audit stops on any disagreement.
 
 ```bash
+set -e
 python -m pip install osaudit==0.7.0
+cmp SAFE-IR_Preprint.pdf docs/publications/safe-ir.pdf
+mkdir -p target
+curl -fL https://github.com/deepakjain0812/safe-ir/releases/download/v0.3.0/safe-ir-evidence.zip -o target/safe-ir-evidence.zip
+python -m unittest research-audit.test_matched
+osaudit run --input research-audit/inputs/original-policy.java -o research-audit/results/policy-structure.json -- python research-audit/measure_policy.py
 osaudit run --input research-audit/inputs/safe-ir-supplement.zip -o research-audit/results/historical.json -- python research-audit/extract_evidence.py research-audit/inputs/safe-ir-supplement.zip
+osaudit run --input research-audit/inputs/live-20261119/expanded_replay.json -o research-audit/results/live-20261119.json -- python research-audit/aggregate_live.py
+osaudit run --input target/safe-ir-evidence.zip --input lab/experiments/v3/scenarios.v1.json --input lab/src/main/java/org/safeir/lab/FaultState.java -o research-audit/results/matched.json -- python -m research-audit.matched target/safe-ir-evidence.zip
 osaudit numbers --json
 osaudit
 ```
+
+The workflow reruns all four instruments and uploads the findings, results
+and PDF checksums. Number derivations bind core counts directly to matched
+results. PDF exceptions cover the year, ORCID fragments and numbered headings.
+A clean number scan checks traceability. It cannot establish that every
+sentence interprets the results correctly.
+
+## Historical audit links
 
 - [Successful CI run](https://github.com/deepakjain0812/safe-ir/actions/runs/44316608516)
 - [Historical results and provenance](results/historical.json)

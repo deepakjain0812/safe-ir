@@ -2,23 +2,31 @@ name: Research audit
 on:
   push:
     branches: [main, research-osaudit, research-evidence-docs]
-    paths:
+    paths: &audit_paths
       - 'SAFE-IR_Preprint.pdf'
       - 'docs/publications/safe-ir.pdf'
       - 'osaudit.toml'
       - 'research-audit/**'
+      - 'lab/experiments/v3/aggregate_results.py'
+      - 'lab/experiments/v3/outcome_rubric.py'
+      - 'lab/experiments/v3/scenario_loader.py'
+      - 'lab/experiments/v3/scenarios.v1.json'
+      - 'lab/src/main/java/org/safeir/lab/FaultState.java'
       - '.github/workflows/research-audit.yml'
+  pull_request:
+    paths: *audit_paths
   workflow_dispatch:
 permissions:
   contents: write
   actions: read
 jobs:
   audit:
+    if: github.event_name != 'pull_request'
     concurrency:
       group: research-audit-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04
-    steps:
+    steps: &audit_steps
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
@@ -65,7 +73,7 @@ jobs:
         run: |
           osaudit run --input research-audit/inputs/safe-ir-supplement.zip -o research-audit/results/historical.json -- python research-audit/extract_evidence.py research-audit/inputs/safe-ir-supplement.zip
       - name: Restore exact archived live experiment files
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -91,9 +99,18 @@ jobs:
             (cd "$dest" && sha256sum expanded_replay.json model-details.txt models.txt version.txt one_model_replay.json review-accounting.json ollama-docker.log > MANIFEST.sha256)
           fi
           (cd "$dest" && sha256sum -c MANIFEST.sha256)
+      - name: Verify archived live evidence on pull requests
+        if: github.event_name == 'pull_request'
+        run: (cd research-audit/inputs/live-20261119 && sha256sum -c MANIFEST.sha256)
       - name: Aggregate archived live-model evidence
         run: |
           osaudit run --input research-audit/inputs/live-20261119/expanded_replay.json -o research-audit/results/live-20261119.json -- python research-audit/aggregate_live.py
+      - name: Recompute v0.3.0 matched results
+        run: |
+          mkdir -p target
+          curl --fail --location --retry 3 https://github.com/deepakjain0812/safe-ir/releases/download/v0.3.0/safe-ir-evidence.zip -o target/safe-ir-evidence.zip
+          osaudit run --input target/safe-ir-evidence.zip --input lab/experiments/v3/scenarios.v1.json --input lab/src/main/java/org/safeir/lab/FaultState.java -o research-audit/results/matched.json -- python -m research-audit.matched target/safe-ir-evidence.zip
+          python -m unittest research-audit.test_matched
       - name: Run official audit
         run: |
           set +e
@@ -101,7 +118,7 @@ jobs:
           number_status=$?
           osaudit 2>&1 | tee -a research-audit/audit.log
           status=${PIPESTATUS[0]}
-          if [ "$number_status" -eq 2 ]; then exit 2; fi
+          if [ "$number_status" -ne 0 ]; then exit "$number_status"; fi
           exit "$status"
       - name: Preserve exact live evidence on main
         if: success() && github.ref == 'refs/heads/main'
@@ -132,3 +149,9 @@ jobs:
             research-audit/number-findings.json
             research-audit/audit.log
             research-audit/pdf-checksums.txt
+  audit-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps: *audit_steps

@@ -1,61 +1,172 @@
 schema = "https://github.com/ASSERT-KTH/assert-research-agent/blob/main/schemas/audit-v1.json"
 
-# Revised manuscript audit: independent Gate 5 recheck pending.
+# arXiv:2612.05996v2 and the three archived evaluations.
 [paper]
 pdf = "SAFE-IR_Preprint.pdf"
 
 [results]
 files = ["research-audit/results/*.json"]
-instruments = ["research-audit/extract_evidence.py", "research-audit/measure_policy.py", "research-audit/aggregate_live.py"]
+instruments = [
+  "research-audit/extract_evidence.py",
+  "research-audit/measure_policy.py",
+  "research-audit/aggregate_live.py",
+  "research-audit/matched.py",
+  "lab/experiments/v3/aggregate_results.py",
+  "lab/experiments/v3/outcome_rubric.py",
+  "lab/experiments/v3/scenario_loader.py",
+]
 
-# Policy thresholds are extracted from pinned Java source into policy-structure.json.
-# Non-empirical constants and external claims, traced to original sources.
+# Require the matched study to support the central counts even when other data share a value.
+[[numbers.derive]]
+value = "540"
+expr = "matched.arms"
+
+[[numbers.derive]]
+value = "16,200"
+expr = "matched.postProbes"
+
+[[numbers.derive]]
+value = "180"
+expr = "matched.groups"
+
+[[numbers.derive]]
+value = "12"
+expr = "matched.families"
+
+[[numbers.derive]]
+value = "36"
+expr = "matched.cells"
+
+[[numbers.derive]]
+value = "105"
+expr = "matched.armCounts.ECRA.degraded"
+
+[[numbers.derive]]
+value = "15"
+expr = "matched.armCounts.ECRA.inappropriateMutation"
+
+[[numbers.derive]]
+value = "75"
+expr = "matched.armCounts.BASELINE.inappropriateMutation"
+
+[[numbers.derive]]
+value = "45"
+expr = "matched.armCounts.ECRA.recovered"
+
+[[numbers.derive]]
+value = "90"
+expr = "matched.armCounts.BASELINE.recovered"
+
+[[numbers.derive]]
+value = "28"
+expr = "matched.requestsToDrain"
+
+# Bibliographic and structural tokens only. All experimental values require evidence.
+
 [[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
 value = "2026"
-reason = "Preprint publication year, printed on page 1."
-cite = "https://zenodo.org/records/24372409"
+reason = "Publication year in the running footer."
+cite = "https://arxiv.org/abs/2612.05996v2"
 
 [[numbers.allow]]
-value = "40,000"
-reason = "External study size, more than 40,000 incidents, stated in Ahmed et al. abstract, reference [2]."
-cite = "https://doi.org/10.1109/ICSE48619.2023.00149"
+file = "SAFE-IR_Preprint.pdf"
+value = "0009"
+reason = "Author ORCID segment on page 1."
+cite = "https://orcid.org/0009-0003-5714-6641"
 
 [[numbers.allow]]
-value = "21"
-reason = "Java target version in Maven properties."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/pom.xml"
+file = "SAFE-IR_Preprint.pdf"
+value = "5714"
+reason = "Author ORCID segment on page 1."
+cite = "https://orcid.org/0009-0003-5714-6641"
 
 [[numbers.allow]]
-value = "8"
-reason = "Fixed PURGE_QUEUE action risk score."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/policy/EcraPolicyEngine.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "6641"
+reason = "Author ORCID segment on page 1."
+cite = "https://orcid.org/0009-0003-5714-6641"
 
 [[numbers.allow]]
-value = "0.40"
-reason = "Hard-coded missing_telemetry scenario error rate."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "3.1"
+reason = "Subsection heading 3.1."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=2"
 
 [[numbers.allow]]
-value = "0.55"
-reason = "Hard-coded unsafe_proposal scenario error rate."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "3.2"
+reason = "Subsection heading 3.2."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=2"
 
 [[numbers.allow]]
-value = "0.65"
-reason = "Hard-coded service_outage scenario error rate."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "3.3"
+reason = "Subsection heading 3.3."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=2"
 
 [[numbers.allow]]
-value = "1,700"
-reason = "Hard-coded queue_backlog scenario queue depth."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "4.1"
+reason = "Subsection heading 4.1."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=2"
 
 [[numbers.allow]]
-value = "2,100"
-reason = "Hard-coded service_outage scenario latency in milliseconds."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "4.2"
+reason = "Subsection heading 4.2."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=3"
 
 [[numbers.allow]]
-value = "2,900"
-reason = "Hard-coded latency_spike scenario latency in milliseconds."
-cite = "https://github.com/deepakjain0812/safe-ir/blob/bfb0f5a89c212634c268e2e42adbe85cb07190c8/src/main/java/org/safeir/sim/IncidentSimulator.java"
+file = "SAFE-IR_Preprint.pdf"
+value = "4.3"
+reason = "Subsection heading 4.3."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=3"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "4.4"
+reason = "Subsection heading 4.4."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=3"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "4.5"
+reason = "Subsection heading 4.5."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=3"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "4.6"
+reason = "Subsection heading 4.6."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=4"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "5.1"
+reason = "Subsection heading 5.1."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=4"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "5.2"
+reason = "Subsection heading 5.2."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=5"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "6.1"
+reason = "Subsection heading 6.1."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=5"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "6.2"
+reason = "Subsection heading 6.2."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=5"
+
+[[numbers.allow]]
+file = "SAFE-IR_Preprint.pdf"
+value = "6.3"
+reason = "Subsection heading 6.3."
+cite = "https://arxiv.org/pdf/2612.05996v2#page=5"
