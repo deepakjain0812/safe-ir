@@ -1,11 +1,11 @@
 # SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery
 
-[![arXiv](https://img.shields.io/badge/arXiv-2612.05996-b31b1b.svg)](https://arxiv.org/abs/2612.05996)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.05996v2-b31b1b.svg)](https://arxiv.org/abs/2612.05996v2)
 
 [![Software DOI](docs/software-doi.svg)](https://doi.org/10.5281/zenodo.25336910)
 [![Dataset DOI](docs/dataset-doi.svg)](https://doi.org/10.5281/zenodo.25338071)
 
-**Research publication:** [arXiv:2612.05996](https://arxiv.org/abs/2612.05996) · [Full abstract and preprint PDF](https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html) · [Preprint DOI](https://doi.org/10.5281/zenodo.24372409) · [Research website](https://deepakjain0812.github.io/safe-ir/)
+**Research publication:** [arXiv:2612.05996v2](https://arxiv.org/abs/2612.05996v2) · [Full abstract and preprint PDF](https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html) · [Earlier Zenodo preprint](https://doi.org/10.5281/zenodo.24372409) · [Research website](https://deepakjain0812.github.io/safe-ir/)
 
 **Open research prototype — [v0.3.0 release notes](docs/releases/v0.3.0.md) and [archive review](docs/releases/REVIEW.md). Not suitable for production incident response.**
 
@@ -16,13 +16,13 @@ SAFE-IR separates a replaceable remediation proposer (deterministic rules or loc
 | **v0.1.0 synthetic simulator** | Six predefined incidents, deterministic recovery oracle | Simulated action outcomes, **not** real incident restoration |
 | **v0.2.0 live lab (Milestone 1)** | Three Dockerized Spring Boot services with real HTTP traffic and controlled faults | Externally measured HTTP failures, latency and post-reset recovery |
 | **v0.2.0 ECRA integration (Milestone 2, PR #5)** | Live HTTP observations, captured rules/Ollama proposals, baseline-versus-ECRA replay | Controlled lab-only fault reset and independently probed service behavior, **not** validated production safety or MTTR |
-| **v0.3.0 matched evaluation** | Three policies replayed across 180 matched groups | [Measured trade-offs](CLAIMS-EVIDENCE.md) and [reproduction instructions](docs/research/V0.3.0-REPRODUCTION.md) |
+| **v0.3.0 matched evaluation** | Three policies across 12 families (180 matched groups) | [Measured trade-offs](CLAIMS-EVIDENCE.md) and [reproduction instructions](docs/research/V0.3.0-REPRODUCTION.md) |
 
 ## Research publication and open science
 
-The [current paper PDF](https://arxiv.org/pdf/2612.05996) covers the original v0.1.0 synthetic study and a preliminary v0.2.0 live-model evaluation. It is also available as a [Zenodo preprint](https://doi.org/10.5281/zenodo.24372409).
+The [revised paper](https://arxiv.org/pdf/2612.05996v2) (17 December 2026) reports the v0.3.0 matched evaluation alongside the earlier synthetic and live studies. Each family fixes a proposal and target across five variants and three repetitions. ECRA made an inappropriate change in one of 12 designed families. The permissive baseline and action allowlist each did so in five. All three policies restarted healthy Orders when Inventory failed.
 
-The [v0.3.0 software](https://doi.org/10.5281/zenodo.25336910) and [experimental evidence](https://doi.org/10.5281/zenodo.25338071) cover a later fixed-proposal comparison. ECRA made fewer inappropriate changes (15/180 versus 75/180 for each comparator) and recovered fewer degraded trials (45/105 versus 90/105).
+The [v0.3.0 software](https://doi.org/10.5281/zenodo.25336910) and [experimental evidence](https://doi.org/10.5281/zenodo.25338071) document 540 policy arms. Of seven degraded families, three recovered under ECRA and six under each comparator. Simulated restarts cleared two injected faults, and a scripted state change invalidated one approval. These counts describe the selected cases and laboratory mechanics.
 
 **Earlier evidence archives**
 
@@ -293,8 +293,8 @@ docker-compose.lab.yml  Isolated multi-service lab, controller, optional Ollama
 
 ## Citation
 
-For v0.3.0 cite [the software](https://doi.org/10.5281/zenodo.25336910) when using the code and [the dataset](https://doi.org/10.5281/zenodo.25338071) when reporting the 540 trial results. [Download BibTeX](docs/safe-ir.bib) for both records and the preprint.
+For v0.3.0 cite [the software](https://doi.org/10.5281/zenodo.25336910) when using the code and [the dataset](https://doi.org/10.5281/zenodo.25338071) when reporting the 540 policy arms. [Download BibTeX](docs/safe-ir.bib) for both records and the preprint.
 
-D. K. Jain, "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery," arXiv:2612.05996, 2026. https://arxiv.org/abs/2612.05996. Earlier Zenodo version: 10.5281/zenodo.24372409.
+D. K. Jain, "SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery," arXiv:2612.05996v2, 2026. https://arxiv.org/abs/2612.05996v2. Earlier Zenodo version: 10.5281/zenodo.24372409.
 
 Evidence archives: [v0.1.0 synthetic study](https://doi.org/10.5281/zenodo.24206339) · [v0.2.0 live-lab pilot](https://doi.org/10.5281/zenodo.24373944)
