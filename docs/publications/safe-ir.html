@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery | Deepak Kumar Jain</title>
-<meta name="description" content="Language-model agents can propose operational fixes, but a plausible proposal is not authorization to change a production service. This article describes SAFE-IR, an open source Java and Spring Boot prototype that separates remediation proposals from a deterministic gate, Evidence-Constrained Remediation Authorization (ECRA). A rule-based or locally hosted Ollama proposer suggests an action; ECRA allows it, denies it, or holds it for human approval based on telemetry completeness, corroborating symptoms, and action risk. Across six fixed synthetic incidents, the gate removed both unsafe executions seen without it, but synthetic recoveries fell from five to two because approvals were never granted and denied proposals were never revised. Recovery is assigned by an oracle, not observed on running workloads, so these outcomes illustrate the tradeoff and do not measure efficacy. The article reports the design, the tradeoff, the confounders found, and a protocol for a real evaluation.">
+<meta name="description" content="SAFE-IR compares three authorization policies across 12 incident scenarios and examines why all three authorized the same wrong restart.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html">
 <meta name="citation_title" content="SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery">
 <meta name="citation_author" content="Jain, Deepak Kumar">
 <meta name="citation_publication_date" content="2026">
-<meta name="citation_arxiv_id" content="2612.05996">
+<meta name="citation_arxiv_id" content="2612.05996v2">
 <meta name="citation_publisher" content="arXiv">
-<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.05996">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.05996v2">
 <meta name="citation_abstract_html_url" content="https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html">
 <meta name="DC.type" content="Preprint">
 <meta property="og:type" content="article">
@@ -28,14 +28,16 @@
     "name": "Deepak Kumar Jain",
     "sameAs": "https://orcid.org/0009-0003-5714-6641"
   },
-  "datePublished": "2026",
-  "abstract": "Language-model agents can propose operational fixes, but a plausible proposal is not authorization to change a production service. This article describes SAFE-IR, an open source Java and Spring Boot prototype that separates remediation proposals from a deterministic gate, Evidence-Constrained Remediation Authorization (ECRA). A rule-based or locally hosted Ollama proposer suggests an action; ECRA allows it, denies it, or holds it for human approval based on telemetry completeness, corroborating symptoms, and action risk. Across six fixed synthetic incidents, the gate removed both unsafe executions seen without it, but synthetic recoveries fell from five to two because approvals were never granted and denied proposals were never revised. Recovery is assigned by an oracle, not observed on running workloads, so these outcomes illustrate the tradeoff and do not measure efficacy. The article reports the design, the tradeoff, the confounders found, and a protocol for a real evaluation.",
-  "identifier": "https://doi.org/10.5281/zenodo.24372409",
+  "datePublished": "2026-12-03",
+  "dateModified": "2026-12-17",
+  "version": "v2",
+  "abstract": "When Orders reports errors because Inventory has failed, should an incident response agent restart Orders? We study this question in SAFE-IR, a containerized laboratory that separates proposals, authorization, execution and verification. We compared a permissive baseline, an action allowlist and Evidence-Constrained Remediation Authorization (ECRA) across twelve designed scenario families. Each family fixed the proposed operation and target. All three policies authorized the wrong restart in the dependency case. The controller recorded local health, but the policy input omitted it. ECRA made an inappropriate change in one family and each comparator in five. Of seven degraded families, three recovered under ECRA and six under each comparator. Two of the three recovery differences arose because a simulated restart cleared faults even when the rubric rejected the action. A scripted revision change invalidated approval in the third. These results characterize the chosen cases and laboratory mechanisms. They do not estimate agent error rates or production recovery costs.",
+  "identifier": "arXiv:2612.05996v2",
   "url": "https://deepakjain0812.github.io/safe-ir/publications/safe-ir.html",
-  "sameAs": ["https://arxiv.org/abs/2612.05996", "https://doi.org/10.5281/zenodo.24372409"],
+  "sameAs": ["https://arxiv.org/abs/2612.05996v2"],
   "publisher": {
     "@type": "Organization",
-    "name": "Zenodo"
+    "name": "arXiv"
   },
   "isAccessibleForFree": true,
   "encoding": {
@@ -54,18 +56,17 @@
 <article>
 <h1>SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery</h1>
 <p class="author">Deepak Kumar Jain</p>
-<p class="meta">Preprint · December 2026 · arXiv and Zenodo · Not peer reviewed</p>
-<p class="meta"><a href="https://arxiv.org/abs/2612.05996">arXiv:2612.05996</a> · Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24372409">10.5281/zenodo.24372409</a> · <a href="https://orcid.org/0009-0003-5714-6641">Author ORCID</a></p>
-<div class="links"><a class="pdf" href="https://arxiv.org/pdf/2612.05996">Read current paper (PDF)</a><a href="https://zenodo.org/records/24372409">Preprint on Zenodo</a></div>
+<p class="meta">Preprint · arXiv v2 · 17 December 2026 · Not peer reviewed</p>
+<p class="meta"><a href="https://arxiv.org/abs/2612.05996v2">arXiv:2612.05996v2</a> · Earlier Zenodo preprint: <a href="https://doi.org/10.5281/zenodo.24372409">10.5281/zenodo.24372409</a> · <a href="https://orcid.org/0009-0003-5714-6641">Author ORCID</a></p>
+<div class="links"><a class="pdf" href="https://arxiv.org/pdf/2612.05996v2">Read current paper (PDF)</a><a href="https://zenodo.org/records/24372409">Earlier preprint on Zenodo</a></div>
 <h2>Abstract</h2>
-<p>Language-model agents can propose operational fixes, but a plausible proposal is not authorization to change a production service. This article describes SAFE-IR, an open source Java and Spring Boot prototype that separates remediation proposals from a deterministic gate, Evidence-Constrained Remediation Authorization (ECRA). A rule-based or locally hosted Ollama proposer suggests an action; ECRA allows it, denies it, or holds it for human approval based on telemetry completeness, corroborating symptoms, and action risk. Across six fixed synthetic incidents, the gate removed both unsafe executions seen without it, but synthetic recoveries fell from five to two because approvals were never granted and denied proposals were never revised. Recovery is assigned by an oracle, not observed on running workloads, so these outcomes illustrate the tradeoff and do not measure efficacy. The article reports the design, the tradeoff, the confounders found, and a protocol for a real evaluation.</p>
-<p><strong>Keywords:</strong> agentic AI, AIOps, incident recovery, authorization policy, policy as code, Spring Boot, Ollama, synthetic evaluation.</p>
-<h2>Later software and dataset</h2>
-<p>The v0.3.0 release adds a three-policy comparison across 180 matched groups. Cite these records separately from the preprint.</p>
+<p>When Orders reports errors because Inventory has failed, should an incident response agent restart Orders? We study this question in SAFE-IR, a containerized laboratory that separates proposals, authorization, execution and verification. We compared a permissive baseline, an action allowlist and Evidence-Constrained Remediation Authorization (ECRA) across twelve designed scenario families. Each family fixed the proposed operation and target. All three policies authorized the wrong restart in the dependency case. The controller recorded local health, but the policy input omitted it. ECRA made an inappropriate change in one family and each comparator in five. Of seven degraded families, three recovered under ECRA and six under each comparator. Two of the three recovery differences arose because a simulated restart cleared faults even when the rubric rejected the action. A scripted revision change invalidated approval in the third. These results characterize the chosen cases and laboratory mechanisms. They do not estimate agent error rates or production recovery costs.</p>
+<p><strong>Keywords:</strong> agentic AI, AIOps, incident recovery, authorization policy, policy as code, fault injection, matched evaluation.</p>
+<h2>Software and experimental evidence</h2>
+<p>The v0.3.0 evaluation covers 12 families, 180 matched groups and 540 policy arms. Cite these records separately from the preprint.</p>
 <p class="doi"><a href="https://doi.org/10.5281/zenodo.25336910">Software · 10.5281/zenodo.25336910</a></p>
       <p class="doi"><a href="https://doi.org/10.5281/zenodo.25338071">Dataset · 10.5281/zenodo.25338071</a></p>
 <h2>Preprint citation</h2>
-<p>Jain, D. K. (2026). <em>SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery</em> [Preprint]. arXiv. <a href="https://arxiv.org/abs/2612.05996">https://arxiv.org/abs/2612.05996</a></p>
+<p>Jain, D. K. (2026). <em>SAFE-IR: Evidence-Constrained Authorization for Agentic Incident Recovery</em> [Preprint, version 2]. arXiv. <a href="https://arxiv.org/abs/2612.05996v2">https://arxiv.org/abs/2612.05996v2</a></p>
 <div class="links"><a href="../safe-ir.bib">BibTeX for all three records</a><a href="https://explore.openaire.eu/search/result?pid=10.5281%2Fzenodo.24372409">OpenAIRE</a><a href="https://github.com/deepakjain0812/safe-ir">Source code</a><a href="https://doi.org/10.5281/zenodo.24206339">Synthetic evidence package</a></div>
-<p class="meta">This is a mirror of the existing preprint in the public source repository, not a new publication. The later live-lab implementation is described separately on the research homepage.</p>
-</article><footer>SAFE-IR research · See the original Zenodo record for publication version and licensing information.</footer></main></body></html>
+</article><footer>SAFE-IR research · See the arXiv record for publication version and licensing information.</footer></main></body></html>

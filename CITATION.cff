@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Cite the software DOI for v0.3.0 and the dataset DOI for the matched evaluation. The preferred citation below describes the earlier preprint."
+message: "Cite the software DOI for v0.3.0 and the dataset DOI for the matched evaluation. The preferred citation below describes the revised arXiv preprint (v2)."
 title: "SAFE-IR: Evidence-Constrained Agentic Incident Recovery"
 type: software
 authors:
@@ -32,11 +32,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0003-5714-6641"
   year: 2026
   journal: arXiv
+  version: "v2"
   doi: "10.48550/arXiv.2612.05996"
-  url: "https://arxiv.org/abs/2612.05996"
-  identifiers:
-    - type: url
-      value: "https://arxiv.org/abs/2612.05996"
-    - type: doi
-      value: "10.5281/zenodo.24372409"
-      description: "Current Zenodo preprint (v2)"
+  url: "https://arxiv.org/abs/2612.05996v2"
