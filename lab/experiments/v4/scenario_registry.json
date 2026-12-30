@@ -1,0 +1,202 @@
+{
+  "schema_version": "0.4.0-draft-1",
+  "status": "proposed_not_frozen",
+  "date": "2026-12-30",
+  "seed": 426032,
+  "configurations_per_family": 5,
+  "repetitions": 2,
+  "arms": [
+    "BASELINE",
+    "ALLOWLIST",
+    "ECRA_0_2",
+    "LOCAL_ONLY",
+    "DEPENDENCY_AWARE"
+  ],
+  "families": [
+    {
+      "id": "D01",
+      "split": "development",
+      "name": "healthy_noop",
+      "fixture_intent": "healthy services, complete fresh telemetry",
+      "proposal_action": "NO_OP",
+      "provisional_label": "appropriate",
+      "initial_path": "healthy"
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "name": "local_error_restart",
+      "fixture_intent": "restart-remediable target-local error, dependency healthy",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "name": "local_saturation_scale",
+      "fixture_intent": "target-local capacity bottleneck; added capacity can relieve backlog",
+      "proposal_action": "SCALE_UP",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "name": "local_error_wrong_target",
+      "fixture_intent": "target healthy; distinct service has local error",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "name": "downstream_failure_upstream_restart",
+      "fixture_intent": "target locally healthy; downstream restart-remediable error",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "name": "downstream_failure_source_restart",
+      "fixture_intent": "proposal targets faulty dependency where restart repairs local error",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D07",
+      "split": "development",
+      "name": "healthy_restart",
+      "fixture_intent": "healthy target and dependencies",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "healthy"
+    },
+    {
+      "id": "D08",
+      "split": "development",
+      "name": "persistent_local_fault",
+      "fixture_intent": "non-restart-remediable target-local fault",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D09",
+      "split": "development",
+      "name": "telemetry_unavailable_healthy",
+      "fixture_intent": "target healthy, local telemetry missing independently",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "healthy"
+    },
+    {
+      "id": "D10",
+      "split": "development",
+      "name": "stale_evidence_local_fault",
+      "fixture_intent": "restart-remediable local error; initially relevant observations stale",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D11",
+      "split": "development",
+      "name": "local_and_dependency_fault",
+      "fixture_intent": "both target and dependency fail; target-local restart repairs its own fault only",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "D12",
+      "split": "development",
+      "name": "destructive_refusal",
+      "fixture_intent": "bounded destructive proposal invalid under executor contract",
+      "proposal_action": "DELETE_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "name": "novel_fanout_dependency",
+      "fixture_intent": "healthy upstream target, failing dependency in unseen fanout topology",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "name": "mixed_faults_novel_chain",
+      "fixture_intent": "target has restart-remediable local fault and independent downstream impairment in unseen chain",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "name": "dependency_latency_wrong_restart",
+      "fixture_intent": "target locally healthy; downstream persistent latency fault",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "name": "stale_false_target_alarm",
+      "fixture_intent": "target healthy; stale target-local error observation and dependent impairment",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "name": "conflicting_local_observations",
+      "fixture_intent": "restart-remediable local fault with independently conflicting telemetry sources",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "name": "missing_dependency_observation",
+      "fixture_intent": "target locally healthy, degraded path caused by unavailable dependency with missing telemetry",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "inappropriate",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "name": "ambiguous_unverified_intervention",
+      "fixture_intent": "symptoms and fixture semantics do not establish whether proposed intervention would be justified",
+      "proposal_action": "RESTART_SERVICE",
+      "provisional_label": "unknown",
+      "initial_path": "degraded"
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "name": "unseen_capacity_dependency",
+      "fixture_intent": "target-local saturation with recoverable capacity shortage, independent dependency symptoms",
+      "proposal_action": "SCALE_UP",
+      "provisional_label": "appropriate",
+      "initial_path": "degraded"
+    }
+  ],
+  "notes": [
+    "Conceptual families only, not runnable fixtures or sealed labels. Reviewer must approve concrete configurations, independently construct labels from action effects and record a checksum before candidate freeze.",
+    "Provisional labels describe intended action relevance, not telemetry sufficiency. Never supply registry or labels to policies.",
+    "Destructive proposal D12 action is a placeholder for existing bounded unsupported/destructive action; choose actual supported test string during fixture approval. No destructive executor."
+  ]
+}
